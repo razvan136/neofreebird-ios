@@ -1,3 +1,4 @@
+import WebKit
 import XCTest
 
 @testable import NeoFreeBird
@@ -19,6 +20,30 @@ final class NativeTests: XCTestCase {
         ] {
             XCTAssertFalse(TwitterSite.allows(URL(string: link)!), link)
         }
+    }
+
+    func testWebNavigationDistinguishesCancellationFromFailure() {
+        let interrupted = NSError(domain: "WebKitErrorDomain", code: 102)
+        XCTAssertNil(BrowserFailure.classify(interrupted, hasPage: true))
+        XCTAssertEqual(BrowserFailure.classify(interrupted, hasPage: false), .handoff)
+        XCTAssertNil(BrowserFailure.classify(URLError(.cancelled) as NSError, hasPage: true))
+        XCTAssertEqual(BrowserFailure.classify(URLError(.timedOut) as NSError, hasPage: true), .network)
+        XCTAssertEqual(BrowserFailure.classify(NSError(domain: "other", code: 102), hasPage: true), .other)
+        XCTAssertFalse(TwitterSite.allows(URL(string: "x-safari-https://redirect.x.com/")!))
+    }
+
+    func testBrowserConfigurationAndShortcuts() {
+        let web = TwitterBrowser(resume: true, isolated: true).view
+        let name = web.configuration.applicationNameForUserAgent ?? ""
+        XCTAssertTrue(name.contains("NeoFreeBird/"))
+        XCTAssertTrue(name.contains("Safari/"))
+        XCTAssertFalse(web.allowsBackForwardNavigationGestures)
+        XCTAssertFalse(web.scrollView.delaysContentTouches)
+        XCTAssertFalse(web.configuration.websiteDataStore.isPersistent)
+        let destinations = TwitterSite.Shortcut.allCases.map(\.destination)
+        XCTAssertEqual(destinations.count, 6)
+        XCTAssertEqual(Set(destinations).count, destinations.count)
+        XCTAssertTrue(destinations.allSatisfy { TwitterSite.allows($0) && $0.host == "x.com" })
     }
 
     func testWebsiteDoesNotReplaceNativeAccountData() async {

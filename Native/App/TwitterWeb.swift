@@ -10,47 +10,35 @@ enum AccountScreen: String {
     }
 }
 
-struct Welcome: View {
-    @State private var busy = false
-    @Environment(Store.self) private var store
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Spacer(minLength: 30)
-                Image(uiImage: UIImage(named: "icon_rounded.png") ?? UIImage())
-                    .resizable().frame(width: 96, height: 96).accessibilityHidden(true)
-                Text("NeoFreeBird").font(.largeTitle.bold())
-                Text("Sign in on x.com to use Twitter here. No API key required.")
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 300)
-                Spacer(minLength: 44)
-                Button {
-                    store.show(.twitter)
-                } label: {
-                    Text("Sign In to Twitter").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glassProminent).controlSize(.extraLarge)
-                .accessibilityIdentifier("twitter-sign-in")
-                if let id = Authorization.configuredClientID {
-                    NativeSignIn(clientID: id, busy: $busy)
-                }
-                Button("Try Sample Account") { store.show(.sample) }
-                    .controlSize(.large)
-                Spacer(minLength: 24)
-            }
-            .frame(maxWidth: 400).padding(.horizontal, 28)
-            .containerRelativeFrame(.vertical, alignment: .center) { length, _ in max(480, length) }
-            .frame(maxWidth: .infinity)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .disabled(busy)
-        .reportErrors()
-    }
-}
-
 enum TwitterSite {
+    enum Shortcut: String, CaseIterable, Identifiable {
+        case home = "Home", search = "Search", mentions = "Mentions", messages = "Messages"
+        case bookmarks = "Bookmarks", compose = "Compose"
+
+        var id: Self { self }
+        var destination: URL {
+            switch self {
+            case .home: TwitterSite.home
+            case .search: URL(string: "https://x.com/explore")!
+            case .mentions: URL(string: "https://x.com/notifications/mentions")!
+            case .messages: URL(string: "https://x.com/messages")!
+            case .bookmarks: URL(string: "https://x.com/i/bookmarks")!
+            case .compose: URL(string: "https://x.com/compose/post")!
+            }
+        }
+
+        var artwork: (symbol: String, color: Color) {
+            switch self {
+            case .home: ("house.fill", .blue)
+            case .search: ("magnifyingglass", .indigo)
+            case .mentions: ("at", .pink)
+            case .messages: ("envelope.fill", .teal)
+            case .bookmarks: ("bookmark.fill", .orange)
+            case .compose: ("square.and.pencil", .purple)
+            }
+        }
+    }
+
     static let login = URL(string: "https://x.com/login")!
     static let home = URL(string: "https://x.com/home")!
 
@@ -62,6 +50,36 @@ enum TwitterSite {
     }
 }
 
+enum BrowserFailure: Equatable {
+    case network, handoff, stopped, other
+
+    static func classify(_ error: NSError, hasPage: Bool) -> Self? {
+        if error.domain == NSURLErrorDomain {
+            switch error.code {
+            case NSURLErrorCancelled: return nil
+            case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut:
+                return .network
+            default: return .other
+            }
+        }
+        // A cancelled navigation policy interrupts the *new* request only.
+        if error.domain == "WebKitErrorDomain", error.code == 102 {
+            return hasPage ? nil : .handoff
+        }
+        return .other
+    }
+
+    var message: String {
+        switch self {
+        case .network: "Check your internet connection and try again."
+        case .handoff:
+            "X asked to open another browser. You can try Home or continue in a separate Safari session."
+        case .stopped: "The webpage stopped responding. Reload to continue."
+        case .other: "Try again or open X in a separate Safari session."
+        }
+    }
+}
+
 // The site keeps its own authenticated browser session. No credentials, cookies,
 // page scripts or web tokens are passed to the native API client.
 @MainActor @Observable
@@ -69,11 +87,14 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
     private(set) var host = "x.com"
     private(set) var loading = false
     private(set) var canGoBack = false
-    private(set) var failed = false
+    private(set) var failure: BrowserFailure?
+    private(set) var hasPage = false
+    private var retryDestination: URL
     private(set) var clearing = false
     var outsideLink: OutsideLink?
     var blocked = false
-    let view: WKWebView
+    @ObservationIgnored lazy var view: WKWebView = makeBrowserView()
+    private let isolated: Bool
     private let initial: URL
     @ObservationIgnored private var historyObservation: NSKeyValueObservation?
 
@@ -83,24 +104,36 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
     }
 
     init(resume: Bool, isolated: Bool) {
+        self.isolated = isolated
+        initial = resume ? TwitterSite.home : TwitterSite.login
+        retryDestination = initial
+        super.init()
+    }
+
+    // Wait until SwiftUI mounts the browser before creating its UIKit gesture recognizers.
+    private func makeBrowserView() -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore =
             isolated
             ? .nonPersistent()
             : WKWebsiteDataStore(
                 forIdentifier: UUID(uuidString: "9B479D23-24AD-4FCB-961E-BDF23AE08F37")!)
+        // Identify our WebKit browser, including the Mobile Safari compatibility
+        // token used by iOS browsers. Keep WebKit's own platform and engine fields.
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1"
+        config.applicationNameForUserAgent = "NeoFreeBird/\(version) Mobile/15E148 Safari/604.1"
         config.allowsInlineMediaPlayback = true
-        view = WKWebView(frame: .zero, configuration: config)
-        initial = resume ? TwitterSite.home : TwitterSite.login
-        super.init()
+        let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
-        view.allowsBackForwardNavigationGestures = true
+        view.allowsBackForwardNavigationGestures = false
+        view.scrollView.delaysContentTouches = false
         historyObservation = view.observe(\.canGoBack) { [weak self] _, _ in
             Task { @MainActor in
                 guard let self else { return }
                 self.canGoBack = self.view.canGoBack
             }
         }
+        return view
     }
 
     func start() {
@@ -109,13 +142,20 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
 
     func load(_ url: URL) {
         guard TwitterSite.allows(url), !clearing else { return }
-        failed = false
+        retryDestination = url
+        failure = nil
         view.load(URLRequest(url: url))
     }
 
     func reload() {
         guard !clearing else { return }
-        if failed { load(initial) } else if view.url != nil { view.reload() } else { load(initial) }
+        if failure != nil {
+            load(retryDestination)
+        } else if view.url != nil {
+            view.reload()
+        } else {
+            load(initial)
+        }
     }
 
     func clear() async {
@@ -151,10 +191,11 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         loading = true
-        failed = false
+        failure = nil
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        hasPage = true
         host = webView.url?.host ?? "x.com"
     }
 
@@ -175,22 +216,36 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
 
     private func handle(_ error: Error) {
         loading = false
-        if (error as? URLError)?.code != .cancelled && !clearing { failed = true }
+        guard !clearing else { return }
+        if let problem = BrowserFailure.classify(error as NSError, hasPage: hasPage) {
+            failure = problem
+        }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         loading = false
-        failed = true
+        hasPage = false
+        failure = .stopped
     }
 }
 
-private struct TwitterPage: UIViewRepresentable {
+private struct TwitterPage: UIViewControllerRepresentable {
     let browser: TwitterBrowser
-    func makeUIView(context: Context) -> WKWebView {
+    func makeUIViewController(context: Context) -> UIViewController {
+        let controller = UIViewController()
+        let view = browser.view
+        view.translatesAutoresizingMaskIntoConstraints = false
+        controller.view.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: controller.view.topAnchor),
+            view.leadingAnchor.constraint(equalTo: controller.view.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor),
+            view.bottomAnchor.constraint(equalTo: controller.view.bottomAnchor),
+        ])
         browser.start()
-        return browser.view
+        return controller
     }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
 }
 
 private struct OutsidePage: UIViewControllerRepresentable {
@@ -203,50 +258,86 @@ struct TwitterWeb: View {
     @Environment(Store.self) private var store
     @Bindable var browser: TwitterBrowser
     @State private var confirmClear = false
+    @State private var shortcuts = false
+
+    private var showBack: Bool { browser.canGoBack && browser.failure == nil }
 
     var body: some View {
         NavigationStack {
             ZStack {
+                TwitterPage(browser: browser)
+                    .allowsHitTesting(!browser.clearing && browser.failure == nil)
+                    .accessibilityHidden(browser.clearing || browser.failure != nil)
                 if browser.clearing {
                     ProgressView("Signing out…")
-                } else if browser.failed {
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(.background)
+                } else if let problem = browser.failure {
                     ContentUnavailableView {
-                        Label("Couldn’t Load Twitter", systemImage: "wifi.exclamationmark")
+                        Label(
+                            "Couldn’t Load Twitter",
+                            systemImage: problem == .network ? "wifi.exclamationmark" : "safari")
                     } description: {
-                        Text("Check your connection and try again.")
+                        Text(problem.message)
                     } actions: {
-                        Button("Try Again") { browser.reload() }
-                            .buttonStyle(.borderedProminent)
+                        Button("Try Again") { browser.reload() }.buttonStyle(.glassProminent)
+                        Button("Open Home") { browser.load(TwitterSite.home) }
+                        Button("Use Safari") {
+                            browser.outsideLink = .init(url: TwitterSite.login)
+                        }
+                    }.background(.background)
+                } else if !browser.hasPage {
+                    VStack(spacing: 22) {
+                        BirdButtonArt(size: 76)
+                        ProgressView().accessibilityLabel("Loading Twitter")
                     }
-                } else {
-                    TwitterPage(browser: browser)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.background)
+                    .allowsHitTesting(false)
                 }
             }
+            .background(alignment: .top) { SkyHeader() }
             .navigationTitle(browser.host)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(
-                        browser.canGoBack ? "Back" : "Close",
-                        systemImage: browser.canGoBack ? "chevron.backward" : "xmark"
+                        showBack ? "Back" : "Close",
+                        systemImage: showBack ? "chevron.backward" : "xmark"
                     ) {
-                        if browser.canGoBack && !browser.failed {
+                        if showBack {
                             browser.view.goBack()
                         } else {
                             store.show(.welcome)
                         }
                     }.disabled(browser.clearing)
                 }
-                if browser.loading {
-                    ToolbarItem(placement: .topBarTrailing) { ProgressView().controlSize(.small) }
-                        .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .principal) {
+                    Button {
+                        shortcuts = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            BirdButtonArt(size: 27)
+                            Text(browser.host).font(.system(.headline, design: .rounded)).lineLimit(1)
+                            if browser.loading {
+                                ProgressView().controlSize(.mini)
+                            } else {
+                                Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+                            }
+                        }.frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(browser.clearing)
+                    .accessibilityLabel("Twitter Shortcuts")
+                    .accessibilityValue(browser.host)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Home", systemImage: "house") { browser.load(TwitterSite.home) }
                         Button("Sign In", systemImage: "person.crop.circle") { browser.load(TwitterSite.login) }
                         Button("Reload", systemImage: "arrow.clockwise") { browser.reload() }
+                        Button("Shortcuts", systemImage: "square.grid.2x2") { shortcuts = true }
                         Divider()
+                        Button("Welcome", systemImage: "bird") { store.show(.welcome) }
                         Button("Sample Account", systemImage: "person.crop.circle.badge.checkmark") {
                             store.show(.sample)
                         }
@@ -276,6 +367,14 @@ struct TwitterWeb: View {
                     "This clears all Twitter website data in NeoFreeBird. Other apps and browsers keep their sessions."
                 )
             }
+            .sheet(isPresented: $shortcuts) {
+                TwitterShortcuts { shortcut in
+                    shortcuts = false
+                    browser.load(shortcut.destination)
+                }
+                .presentationDragIndicator(.visible)
+                .presentationDetents([.height(320), .large])
+            }
             .sheet(item: $browser.outsideLink) { link in OutsidePage(url: link.url).ignoresSafeArea() }
             .alert("Use your Twitter login", isPresented: $browser.blocked) {
                 Button("OK", role: .cancel) {}
@@ -284,6 +383,49 @@ struct TwitterWeb: View {
                     "This sign-in method opens another site. Try your Twitter username, email, or phone number on x.com."
                 )
             }
+        }
+    }
+}
+
+private struct TwitterShortcuts: View {
+    let open: (TwitterSite.Shortcut) -> Void
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                HStack {
+                    Text("Shortcuts").font(.system(.title, design: .rounded, weight: .bold))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button("Close", systemImage: "xmark") { dismiss() }
+                        .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle).controlSize(.large)
+                }.padding(.horizontal, 8)
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible()), count: type.isAccessibilitySize ? 2 : 3),
+                    spacing: 24
+                ) {
+                    ForEach(TwitterSite.Shortcut.allCases) { item in
+                        Button {
+                            open(item)
+                        } label: {
+                            VStack(spacing: 9) {
+                                LensIcon(symbol: item.artwork.symbol, color: item.artwork.color, size: 62)
+                                Text(item.rawValue).font(.system(.subheadline, design: .rounded, weight: .medium))
+                                    .lineLimit(2).minimumScaleFactor(0.83)
+                            }
+                            .frame(maxWidth: .infinity).contentShape(Rectangle())
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }.padding(.horizontal, 16).padding(.top, 28).padding(.bottom)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(alignment: .top) {
+            CloudBanner().frame(height: 185)
+                .mask(LinearGradient(colors: [.black.opacity(0.44), .clear], startPoint: .top, endPoint: .bottom))
+                .ignoresSafeArea()
         }
     }
 }

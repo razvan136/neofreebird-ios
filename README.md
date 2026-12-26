@@ -2,6 +2,14 @@
 
 A standalone SwiftUI client built from [NeoFreeBird/app](https://github.com/NeoFreeBird/app). The native target runs on iPhone and iPad without the Twitter binary, Theos or a jailbreak. The original tweak and its [build guide](TWEAK.md) remain in this repository. The `v7` branch keeps the original project separate.
 
+| Mode | Where the timeline runs | What you need |
+| --- | --- | --- |
+| Sign In to Twitter | x.com in an embedded WebKit browser with native navigation and shortcuts | Your existing Twitter account |
+| Try Sample Account | SwiftUI with fictional local data | Nothing |
+| Sign In to Native Timeline | SwiftUI with live X API data | An authorized X developer app configured by the builder or in account settings |
+
+The Following screenshots below show the native sample timeline.
+
 <p>
   <img src="docs/ios/welcome.png" alt="Sign in to Twitter or use the offline sample account" width="254">
   <img src="docs/ios/light.png" alt="Following timeline in light appearance on iOS 27" width="254">
@@ -22,9 +30,16 @@ Choose **Sign In to Twitter** on the welcome screen. If you’re in the sample t
 
 This mode runs the [Twitter website](https://x.com) in an embedded WebKit browser with native navigation controls. It needs no API key, client ID or developer account. WebKit remembers the session in a dedicated website data store on this device. The app returns to the site on relaunch. X may ask you to authenticate again.
 
-- Use the **•••** menu to reload, open Home or switch to the sample account. Switching away leaves the web session available.
+- Tap the bird beside **x.com** for native shortcuts to Home, Search, Mentions, Messages, Bookmarks and Compose. Each opens the corresponding page on X.
+- Use the top-left **Back** button to return to the previous page. Swipe navigation is disabled to avoid a touch-handling crash on iPhone. Tap **•••** to reload, return to Welcome or switch to the sample account. Switching away keeps your session.
+- If a page fails to load, try **Open Home** to resume your session. **Use Safari** opens a separate browser session that may require another sign-in.
 - Choose **••• → Sign Out on This Device** to clear the embedded browser’s local website data for all Twitter accounts. This does not revoke sessions elsewhere.
 - The website handles authentication and displays the live timeline. Web credentials are never transferred into the SwiftUI timeline. Native timeline filters, Undo and other post controls only apply to the SwiftUI client.
+
+<p>
+  <img src="docs/ios/shortcuts.png" alt="Native shortcuts over the x.com sign-in page" width="254">
+  <img src="docs/ios/night.png" alt="Welcome screen in dark mode" width="254">
+</p>
 
 ## Optional native API connection
 
@@ -69,8 +84,10 @@ xcodebuild -project NeoFreeBird.xcodeproj -scheme NeoFreeBird \
 ./test.sh
 ```
 
-The native tests cover shared defaults and terminology, preset validation, account-scoped tabs, filters, conversations, undo, privacy, OAuth callbacks, response decoding, request construction and common gestures. The upstream script separately checks localizations and the original regression suites on macOS.
+The native tests cover shared defaults and terminology, preset validation, account-scoped tabs, filters, conversations, undo, privacy, OAuth callbacks, response decoding, request construction, browser configuration, navigation failures, shortcuts and common gestures. The upstream script separately checks localizations and the original regression suites on macOS.
 
 ## Credits
+
+The rounded, reflective controls draw inspiration from [@kirdercee’s portfolio](https://kdc.framer.website/). The day and night skies are original generated artwork. The bird comes from NeoFreeBird’s existing icon.
 
 This is an independent fork of NeoFreeBird and BHTwitter. See [LICENSE](LICENSE) and [upstream contribution guidance](docs/CONTRIBUTING.md). No upstream pull request is implied.

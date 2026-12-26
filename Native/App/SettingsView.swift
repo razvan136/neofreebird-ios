@@ -15,9 +15,7 @@ private struct SettingLink<Destination: View>: View {
             Label {
                 Text(title)
             } icon: {
-                Image(systemName: icon).font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(.white).frame(width: 29, height: 29)
-                    .background(color.gradient, in: .rect(cornerRadius: 7))
+                LensIcon(symbol: icon, color: color, size: 31)
             }
         }
     }
@@ -28,6 +26,7 @@ struct SettingsView: View {
     @Environment(Preferences.self) private var prefs
     @Environment(\.dismiss) private var dismiss
     @State private var lockedBusy = false
+    private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
 
     var body: some View {
         NavigationStack {
@@ -85,9 +84,12 @@ struct SettingsView: View {
                         Label("Original Project", systemImage: "bird")
                     }
                 } footer: {
-                    Text("NeoFreeBird for iOS · 1.1\nIndependent fork of NeoFreeBird. GPLv3.")
+                    Text("NeoFreeBird for iOS · \(version)\nIndependent fork of NeoFreeBird. GPLv3.")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(alignment: .top) { SkyHeader() }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

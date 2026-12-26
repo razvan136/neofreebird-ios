@@ -175,12 +175,8 @@ struct Home: View {
     var body: some View {
         Timeline(feed: .home)
             .navigationTitle("Following")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .largeSubtitle) {
-                    Text(store.sample ? "Sample account" : store.library.me.handle)
-                        .font(.subheadline).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink(value: Route.profile(store.library.me)) {
                         Avatar(person: store.library.me, size: 36)
@@ -192,9 +188,8 @@ struct Home: View {
                     Button {
                         store.settings = true
                     } label: {
-                        Image(uiImage: UIImage(named: "icon_rounded.png") ?? UIImage())
-                            .renderingMode(.original).resizable().scaledToFit().frame(width: 30, height: 30)
-                            .frame(minWidth: 44, minHeight: 44)
+                        BirdButtonArt(size: 37)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Circle())
                     }
                     .accessibilityLabel("Settings")
                     .simultaneousGesture(LongPressGesture().onEnded { _ in store.settings = true })
@@ -233,6 +228,7 @@ struct Timeline: View {
     @Environment(Store.self) private var store
     @Environment(Preferences.self) private var prefs
     @Environment(\.displayScale) private var scale
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         GeometryReader { geometry in
@@ -240,9 +236,32 @@ struct Timeline: View {
                 prefs.enabled("wide_timeline_margins")
                 ? BHTTimelineGutter(geometry.size, geometry.size.width, scale, true) : 0
             List {
+                if feed == .home {
+                    let layout =
+                        type.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+                    layout {
+                        Text("Following").font(.system(.largeTitle, design: .rounded, weight: .bold))
+                            .tracking(-0.8).accessibilityAddTraits(.isHeader)
+                        if !type.isAccessibilitySize { Spacer(minLength: 0) }
+                        Button {
+                            store.settings = true
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text(store.sample ? "Sample" : store.library.me.handle).lineLimit(1)
+                                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                            }.font(.subheadline.weight(.medium))
+                        }.buttonStyle(.glass)
+                            .accessibilityLabel(store.sample ? "Sample Account" : "Account Settings")
+                    }
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .listRowInsets(.init(top: 12, leading: 18, bottom: 11, trailing: 18))
+                }
                 FeedRows(feed: feed)
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(alignment: .top) { SkyHeader() }
             .contentMargins(.horizontal, margin, for: .scrollContent)
             .scrollIndicators(prefs.enabled("show_scroll_indicator") ? .visible : .hidden)
             .refreshable { await store.refresh(feed) }

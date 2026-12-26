@@ -6,6 +6,10 @@ struct Avatar: View {
     var size: CGFloat = 44
     @Environment(Preferences.self) private var prefs
 
+    private var outline: RoundedRectangle {
+        RoundedRectangle(cornerRadius: prefs.enabled("square_avatars") ? size * 0.18 : size / 2)
+    }
+
     var body: some View {
         Group {
             if let i = person.samplePortrait, let atlas = UIImage(named: "People.jpg") {
@@ -24,17 +28,19 @@ struct Avatar: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: prefs.enabled("square_avatars") ? size * 0.18 : size / 2))
+        .clipShape(outline)
+        .overlay { outline.strokeBorder(.primary.opacity(0.09), lineWidth: 0.65) }
         .accessibilityHidden(true)
     }
 }
 
 struct Byline: View {
     let person: Person
+    var font: Font = .headline
     @Environment(Preferences.self) private var prefs
     var body: some View {
         HStack(spacing: 4) {
-            Text(person.name).font(.headline)
+            Text(person.name).font(font)
             if person.verified == true && !prefs.enabled("hide_blue_verified") {
                 Image(systemName: "checkmark.seal.fill").font(.subheadline)
                     .foregroundStyle(.blue).accessibilityLabel("Verified")
@@ -53,7 +59,7 @@ struct PostText: View {
     var body: some View {
         Text(attributed)
             .font(prefs.bodyFont)
-            .lineSpacing(1)
+            .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
             .environment(
                 \.openURL,
@@ -143,39 +149,34 @@ struct PostRow: View {
                 Label(name + " " + prefs.term("reposted"), systemImage: "arrow.2.squarepath")
                     .font(.footnote.weight(.medium)).foregroundStyle(.secondary)
             }
-            HStack(alignment: .top, spacing: 11) {
-                if !expanded && !type.isAccessibilitySize { avatar }
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .center, spacing: 6) {
-                        if expanded || type.isAccessibilitySize { avatar }
-                        header
-                    }
-                    if prefs.enabled("restore_reply_context"), let id = post.replyTo,
-                        let parent = store.library.posts[id]
-                    {
-                        Button("Replying to \(parent.author.handle)") { navigate(.post(id)) }
-                            .font(.subheadline).foregroundStyle(.tint)
-                    }
-                    if !post.text.isEmpty {
-                        PostText(post: post).frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                            .onTapGesture { open() }
-                            .accessibilityAction(named: "View conversation") { open() }
-                    }
-                    extras
-                    if expanded {
-                        Text(post.date.formatted(date: .abbreviated, time: .shortened))
-                            .font(.subheadline).foregroundStyle(.secondary).padding(.top, 6)
-                    }
-                    if prefs.enabled("show_quote_numbers") || !prefs.enabled("hide_view_count") {
-                        stats
-                    }
-                    actions
-                }
+            HStack(spacing: 10) {
+                avatar
+                header
+            }.padding(.bottom, 4)
+            if prefs.enabled("restore_reply_context"), let id = post.replyTo,
+                let parent = store.library.posts[id]
+            {
+                Button("Replying to \(parent.author.handle)") { navigate(.post(id)) }
+                    .font(.subheadline).foregroundStyle(.tint)
             }
+            if !post.text.isEmpty {
+                PostText(post: post).frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { open() }
+                    .accessibilityAction(named: "View conversation") { open() }
+            }
+            extras
+            if expanded {
+                Text(post.date.formatted(date: .abbreviated, time: .shortened))
+                    .font(.subheadline).foregroundStyle(.secondary).padding(.top, 6)
+            }
+            if prefs.enabled("show_quote_numbers") || !prefs.enabled("hide_view_count") {
+                stats
+            }
+            actions
         }
         .buttonStyle(.plain)
-        .listRowInsets(.init(top: 14, leading: 16, bottom: 3, trailing: 16))
+        .listRowInsets(.init(top: 16, leading: 18, bottom: 4, trailing: 18))
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .confirmationDialog(prefs.term("Like this post?"), isPresented: $confirmLike, titleVisibility: .visible) {
             Button("Like") { react(.like) }
@@ -214,11 +215,7 @@ struct PostRow: View {
             Button {
                 navigate(.profile(post.author))
             } label: {
-                let layout =
-                    type.isAccessibilitySize || expanded
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1))
-                    : AnyLayout(HStackLayout(spacing: 5))
-                layout {
+                VStack(alignment: .leading, spacing: 1) {
                     Byline(person: post.author).layoutPriority(1)
                     Text(post.author.handle).font(.subheadline).foregroundStyle(.secondary)
                     if type.isAccessibilitySize && !expanded { time }
@@ -256,7 +253,7 @@ struct PostRow: View {
                 Image(systemName: "ellipsis").foregroundStyle(.secondary)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
-                    .padding(.vertical, type.isAccessibilitySize ? 0 : -9)
+                    .padding(.trailing, -11)
             }.accessibilityLabel("More Actions")
         }.lineLimit(type.isAccessibilitySize ? 2 : 1)
     }
@@ -303,9 +300,10 @@ struct PostRow: View {
 
     private func glyph(_ symbol: String, _ n: Int? = nil) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: symbol).font(.body)
+            Image(systemName: symbol).font(.body.weight(.medium))
             if let n, n > 0, !type.isAccessibilitySize {
-                Text(count(n)).font(.footnote).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+                Text(count(n)).font(.system(.footnote, design: .rounded, weight: .semibold))
+                    .contentTransition(.numericText()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
             }
         }.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
     }
@@ -339,7 +337,9 @@ struct PostRow: View {
                     react(.bookmark)
                 } label: {
                     glyph(bookmarked ? "bookmark.fill" : "bookmark").foregroundStyle(
-                        bookmarked ? prefs.accent : Color.secondary)
+                        bookmarked ? prefs.accent : Color.secondary
+                    )
+                    .symbolEffect(.bounce, value: bookmarked)
                 }.accessibilityLabel(bookmarked ? "Remove Bookmark" : "Bookmark")
             }
             Spacer(minLength: 0)
@@ -349,6 +349,9 @@ struct PostRow: View {
                 ShareLink(item: url) { glyph("square.and.arrow.up") }
             }
         }
+        .padding(.horizontal, -6)
+        .sensoryFeedback(.selection, trigger: liked)
+        .sensoryFeedback(.selection, trigger: bookmarked)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .foregroundStyle(.secondary).accessibilityElement(children: .contain)
     }

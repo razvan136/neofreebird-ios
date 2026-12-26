@@ -47,7 +47,8 @@ struct MediaStrip: View {
                 .accessibilityAction { selection = item }
             }
         }
-        .clipShape(.rect(cornerRadius: 16))
+        .clipShape(.rect(cornerRadius: 21))
+        .overlay { RoundedRectangle(cornerRadius: 21).strokeBorder(.primary.opacity(0.09), lineWidth: 0.7) }
         .fullScreenCover(item: $selection) { item in Viewer(items: items, item: item) }
     }
 }

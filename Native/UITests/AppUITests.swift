@@ -20,6 +20,23 @@ final class AppUITests: XCTestCase {
         XCTAssertFalse(app.textFields["OAuth 2.0 Client ID"].exists)
         signIn.tap()
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 8))
+        let shortcuts = app.buttons["Twitter Shortcuts"].firstMatch
+        XCTAssertTrue(shortcuts.waitForExistence(timeout: 5))
+        // Exercise real touch delivery if X serves its form. Offline runs still
+        // cover the native controls and the isolated sign-out path.
+        let field = app.webViews.firstMatch.textFields.firstMatch
+        if field.waitForExistence(timeout: 12) {
+            field.tap()
+            XCTAssertEqual(app.state, .runningForeground)
+        }
+        shortcuts.tap()
+        let bookmarks = app.buttons["Bookmarks"].firstMatch
+        XCTAssertTrue(bookmarks.waitForExistence(timeout: 5))
+        for name in ["Messages", "Mentions", "Compose", "Search", "Home"] {
+            XCTAssertTrue(app.buttons[name].firstMatch.exists)
+        }
+        bookmarks.tap()
+        XCTAssertTrue(bookmarks.waitForNonExistence(timeout: 5))
         let menu = app.buttons["Twitter Options"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
         menu.tap()
@@ -28,6 +45,15 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(signIn.waitForExistence(timeout: 8))
         app.buttons["Try Sample Account"].tap()
         XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 8))
+    }
+
+    func testProfile() {
+        let app = launch()
+        let profile = app.buttons["My Profile"].firstMatch
+        XCTAssertTrue(profile.waitForExistence(timeout: 12))
+        profile.tap()
+        XCTAssertTrue(app.staticTexts["Weekends on the trail. Film in the fridge."].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["Compose"].firstMatch.isHittable)
     }
 
     func testTimelineAndActions() {

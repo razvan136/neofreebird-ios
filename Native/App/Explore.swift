@@ -42,6 +42,7 @@ struct Profile: View {
     @Environment(Store.self) private var store
     @Environment(Preferences.self) private var prefs
     @State private var confirm = false
+    @Environment(\.dynamicTypeSize) private var type
     private var isMe: Bool { person.id == store.library.me.id }
     private var following: Bool { store.library.following.contains(person.id) }
 
@@ -49,27 +50,43 @@ struct Profile: View {
         let feed = Feed.profile(person.id)
         List {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Avatar(person: person, size: 78)
-                    Spacer()
-                    if isMe {
-                        Button("Compose", systemImage: "square.and.pencil") { store.compose() }
-                            .buttonStyle(.borderedProminent)
-                    } else {
-                        if !prefs.enabled("hide_message_button") {
-                            NavigationLink(value: Route.chat(store.conversation(with: person))) {
-                                Label("Message", systemImage: "envelope").labelStyle(.iconOnly)
-                            }.buttonStyle(.bordered)
+                let layout =
+                    type.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .bottom))
+                layout {
+                    Avatar(person: person, size: 86)
+                        .padding(4)
+                        .background(
+                            .background, in: .rect(cornerRadius: prefs.enabled("square_avatars") ? 18 : 47)
+                        )
+                        .shadow(color: .black.opacity(0.09), radius: 5, y: 2)
+                    if !type.isAccessibilitySize { Spacer() }
+                    HStack {
+                        if isMe {
+                            Button("Compose") { store.compose() }
+                                .buttonStyle(.glassProminent)
+                        } else {
+                            if !prefs.enabled("hide_message_button") {
+                                NavigationLink(value: Route.chat(store.conversation(with: person))) {
+                                    Label("Message", systemImage: "envelope").labelStyle(.iconOnly)
+                                }.buttonStyle(.glass)
+                            }
+                            Button(following ? "Following" : "Follow") {
+                                if following || prefs.enabled("follow_confirm") {
+                                    confirm = true
+                                } else {
+                                    follow()
+                                }
+                            }
+                            .disabled(store.changing.contains(person.id)).buttonStyle(.glassProminent)
+                            .tint(following ? Color.secondary : prefs.accent)
                         }
-                        Button(following ? "Following" : "Follow") {
-                            if following || prefs.enabled("follow_confirm") { confirm = true } else { follow() }
-                        }
-                        .disabled(store.changing.contains(person.id)).buttonStyle(.borderedProminent)
-                        .tint(following ? Color.secondary : prefs.accent)
                     }
                 }
-                VStack(alignment: .leading) {
-                    Byline(person: person)
+                .padding(.top, 72)
+                VStack(alignment: .leading, spacing: 2) {
+                    Byline(person: person, font: .system(.title2, design: .rounded, weight: .bold))
                     Text(person.handle).foregroundStyle(.secondary)
                 }
                 if let bio = person.description, !bio.isEmpty { Text(bio).textSelection(.enabled) }
@@ -89,9 +106,18 @@ struct Profile: View {
                         Text("Followers").foregroundStyle(.secondary)
                     }.font(.subheadline)
                 }
-            }.padding(.vertical, 8)
+            }.padding(.bottom, 12)
+                .listRowBackground(
+                    VStack(spacing: 0) {
+                        CloudBanner().frame(height: 124)
+                        Spacer(minLength: 0)
+                    }
+                )
+                .listRowInsets(.init(top: 0, leading: 18, bottom: 0, trailing: 18))
             if isMe {
-                NavigationLink(value: Route.likes) { Label("Likes", systemImage: "heart") }
+                NavigationLink(value: Route.likes) {
+                    Label("Likes", systemImage: "heart.fill").foregroundStyle(.pink)
+                }
             }
             Section(prefs.term("Posts")) { FeedRows(feed: feed) }
         }
@@ -209,6 +235,8 @@ struct Search: View {
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(alignment: .top) { SkyHeader() }
         .navigationTitle("Search")
         .searchable(
             text: $query, placement: .navigationBarDrawer(displayMode: .always),
@@ -255,6 +283,8 @@ struct Inbox: View {
                 }.padding(.vertical, 5)
             }
         }.listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(alignment: .top) { SkyHeader() }
             .navigationTitle("Messages")
             .searchable(
                 text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search conversations"
@@ -276,6 +306,7 @@ struct Inbox: View {
 struct Conversation: View {
     let chat: Chat
     @Environment(Store.self) private var store
+    @Environment(Preferences.self) private var prefs
     @State private var text = ""
     @State private var sending = false
     @State private var conversationID: String?
@@ -294,7 +325,7 @@ struct Conversation: View {
                         Text(message.text).textSelection(.enabled)
                             .padding(.horizontal, 14).padding(.vertical, 9)
                             .background(
-                                mine ? Color.accentColor : Color(.secondarySystemBackground),
+                                (mine ? prefs.accent : Color(.secondarySystemBackground)).gradient,
                                 in: .rect(cornerRadius: 20)
                             )
                             .foregroundStyle(mine ? .white : Color.primary)
@@ -308,6 +339,20 @@ struct Conversation: View {
         .defaultScrollAnchor(.bottom)
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(chat.title).navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if current.peers.count == 1, let peer = current.peers.first {
+                ToolbarItem(placement: .principal) {
+                    NavigationLink(value: Route.profile(peer)) {
+                        HStack(spacing: 8) {
+                            Avatar(person: peer, size: 32)
+                            Text(peer.name).font(.headline).lineLimit(1)
+                            Image(systemName: "chevron.forward").font(.caption.weight(.medium)).foregroundStyle(
+                                .secondary)
+                        }
+                    }.buttonStyle(.plain).accessibilityLabel("View \(peer.name)’s profile")
+                }
+            }
+        }
         .safeAreaBar(edge: .bottom) {
             HStack(alignment: .bottom) {
                 TextField(store.sample ? "Local message" : "Message", text: $text, axis: .vertical)
