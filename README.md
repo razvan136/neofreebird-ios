@@ -3,25 +3,36 @@
 A standalone SwiftUI client built from [NeoFreeBird/app](https://github.com/NeoFreeBird/app). The native target runs on iPhone and iPad without the Twitter binary, Theos or a jailbreak. The original tweak and its [build guide](TWEAK.md) remain in this repository. The `v7` branch keeps the original project separate.
 
 <p>
-  <img src="docs/ios/light.png" alt="Following timeline in light appearance on iOS 27" width="300">
-  <img src="docs/ios/dark.png" alt="Following timeline in dark appearance on iOS 27" width="300">
+  <img src="docs/ios/welcome.png" alt="Sign in to Twitter or use the offline sample account" width="254">
+  <img src="docs/ios/light.png" alt="Following timeline in light appearance on iOS 27" width="254">
+  <img src="docs/ios/dark.png" alt="Following timeline in dark appearance on iOS 27" width="254">
 </p>
 
 ## Run the app
 
 1. Open [NeoFreeBird.xcodeproj](NeoFreeBird.xcodeproj) in Xcode 27 or later. Select the **NeoFreeBird** scheme and an iOS 27 simulator.
-2. Press **⌘R**. The sample account works offline. Its fictional posts, messages and reactions stay on the device. The portraits and bridge photo are generated sample assets.
-3. Tap a post to read the thread, swipe to reply or bookmark, or tap a photo for the full-screen viewer. Tap the profile picture for your profile. Tap or hold the bird to open Settings. The filter menu also includes Settings.
+2. Press **⌘R**. Choose **Sign In to Twitter** to use your account or **Try Sample Account** for the offline SwiftUI demo. Its fictional posts, messages and reactions stay on the device. The portraits and bridge photo are generated sample assets.
+3. In the native timeline, tap a post to read the thread, swipe to reply or bookmark, or tap a photo for the full-screen viewer. Tap the profile picture for your profile. Tap or hold the bird to open Settings. The filter menu also includes Settings.
 
 For a physical device, select your development team under **Signing & Capabilities** and use an available bundle identifier. The checked-in project needs no package downloads. If you change the target structure, update [project.yml](project.yml) and regenerate with `xcodegen generate`.
 
-## Connect an X account
+## Sign in without a developer account
 
-Live mode uses the [X API](https://docs.x.com/x-api/posts/timelines/introduction). Endpoint availability and usage charges depend on the developer account. No shared API credentials are included.
+Choose **Sign In to Twitter** on the welcome screen. If you’re in the sample timeline, tap the bird and choose **Sample Account → Sign In to Twitter**. Use your email or username on X’s own sign-in page. Third-party identity providers can require a different browser.
+
+This mode runs the [Twitter website](https://x.com) in an embedded WebKit browser with native navigation controls. It needs no API key, client ID or developer account. WebKit remembers the session in a dedicated website data store on this device. The app returns to the site on relaunch. X may ask you to authenticate again.
+
+- Use the **•••** menu to reload, open Home or switch to the sample account. Switching away leaves the web session available.
+- Choose **••• → Sign Out on This Device** to clear the embedded browser’s local website data for all Twitter accounts. This does not revoke sessions elsewhere.
+- The website handles authentication and displays the live timeline. Web credentials are never transferred into the SwiftUI timeline. Native timeline filters, Undo and other post controls only apply to the SwiftUI client.
+
+## Optional native API connection
+
+The SwiftUI client uses the [X API](https://docs.x.com/x-api/posts/timelines/introduction). Endpoint availability and usage charges depend on the developer account. No shared API credentials are included.
 
 1. In the [X Developer Console](https://console.x.com), configure a Native App with [OAuth 2.0 authorization code and PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code). Register the exact callback URL `neofreebird://oauth/callback`. The requested scopes are listed in [SignIn.swift](Native/App/SignIn.swift).
-2. Open **Settings → Sample Account**. Enter your public OAuth 2.0 client ID. Keep client secrets out of the app and repository.
-3. Choose **Sign In with X**. The system authentication session presents X’s consent screen. Signing in switches to a separate live account. Live posts, follows, reactions, and messages affect that account.
+2. Set the Xcode build setting `NFB_X_CLIENT_ID` to the public client ID for a build that offers native sign-in on the welcome screen. Alternatively, open **Settings → Sample Account → Advanced · Native X API** and enter the public client ID there. Keep client secrets out of the app and repository.
+3. Choose **Sign In to Native Timeline**. The system authentication session presents X’s consent screen. Signing in switches to a separate live account. Live posts, follows, reactions, and messages affect that account.
 4. **Settings → Account → Sign Out** removes the local session from Keychain and restores the sample account. To withdraw the authorization on X, revoke the app in X’s connected-app settings.
 
 ## What carries over
@@ -45,7 +56,7 @@ The interface uses native tab bars, lists, toolbars, sheets, Dynamic Type and sy
 - The inbox uses up to 100 recent DM events. Encrypted XChat, attachment sending, background delivery and push notifications are outside this build. Keep the app open until a queued post sends. The composer uses a local 280-character count and the server can apply different counting rules.
 - Reaction indicators reflect actions in this session and loaded bookmark or like pages. The live feed, local mutes and recent searches are in memory. The sample account persists locally.
 - Host-specific features such as modifying X’s own navigation, ads, Grok, feature switches, custom launch assets and private video player remain in the original tweak. They have no equivalent host in the SwiftUI target.
-- Live OAuth and account operations require an authorized developer app. Automated tests use sample data and simulated responses.
+- Native OAuth requires an authorized developer app. API tests use simulated responses. The browser UI test opens the real login page using a nonpersistent WebKit store and never enters credentials.
 
 ## Tests
 

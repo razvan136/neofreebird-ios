@@ -9,6 +9,27 @@ final class AppUITests: XCTestCase {
         return app
     }
 
+    func testTwitterEntry() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-SampleAccount", "-ShowWelcome", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
+        let signIn = app.buttons["twitter-sign-in"]
+        XCTAssertTrue(signIn.waitForExistence(timeout: 12))
+        XCTAssertFalse(app.textFields["OAuth 2.0 Client ID"].exists)
+        signIn.tap()
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 8))
+        let menu = app.buttons["Twitter Options"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        menu.tap()
+        app.buttons["Sign Out on This Device"].firstMatch.tap()
+        app.buttons["Sign Out"].firstMatch.tap()
+        XCTAssertTrue(signIn.waitForExistence(timeout: 8))
+        app.buttons["Try Sample Account"].tap()
+        XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 8))
+    }
+
     func testTimelineAndActions() {
         let app = launch()
         let like = app.buttons["Like"].firstMatch

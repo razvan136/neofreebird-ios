@@ -14,7 +14,9 @@ struct NeoFreeBird: App {
         let testing = ProcessInfo.processInfo.arguments.contains("-SampleAccount")
         let defaults = testing ? UserDefaults(suiteName: UUID().uuidString)! : .standard
         let prefs = Preferences(defaults: defaults)
-        _store = State(initialValue: Store(prefs: prefs, isolated: testing))
+        let store = Store(prefs: prefs, isolated: testing)
+        if testing && ProcessInfo.processInfo.arguments.contains("-ShowWelcome") { store.show(.welcome) }
+        _store = State(initialValue: store)
         _locked = State(initialValue: prefs.enabled("padlock"))
     }
 
@@ -31,6 +33,10 @@ struct NeoFreeBird: App {
                             .buttonStyle(.borderedProminent).disabled(authenticating)
                     }
                     .task { await unlock() }
+                } else if store.sample && store.accountScreen == .welcome {
+                    Welcome()
+                } else if let browser = store.browser {
+                    TwitterWeb(browser: browser)
                 } else {
                     MainTabs().id(store.accountVersion)
                 }

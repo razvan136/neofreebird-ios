@@ -5,6 +5,9 @@ import SwiftUI
 final class Store {
     private(set) var client: XClient?
     var sample: Bool { client == nil }
+    private(set) var accountScreen: AccountScreen
+    private(set) var browser: TwitterBrowser?
+    private let screenDefaults: UserDefaults?
     var library: Library
     let prefs: Preferences
     var draft: Draft?
@@ -31,7 +34,29 @@ final class Store {
         file = isolated ? nil : URL.applicationSupportDirectory.appending(path: "Sample.json")
         let saved = isolated ? nil : Session.load()
         client = saved.map { XClient(session: $0) }
+        screenDefaults = isolated ? nil : .standard
+        accountScreen = isolated ? .sample : AccountScreen.restored(from: .standard)
         if let saved { library = Library(me: saved.user) } else { library = Self.readSample(file) }
+        if saved == nil && accountScreen == .twitter {
+            browser = TwitterBrowser(resume: true, isolated: false)
+        }
+    }
+
+    func show(_ screen: AccountScreen) {
+        guard sample else { return }
+        guard pending == nil else {
+            error = "Finish or undo your draft before switching accounts."
+            return
+        }
+        settings = false
+        if screen == .twitter {
+            browser = TwitterBrowser(resume: false, isolated: screenDefaults == nil)
+        } else {
+            browser?.view.stopLoading()
+            browser = nil
+        }
+        accountScreen = screen
+        screenDefaults?.set(screen.rawValue, forKey: "accountScreen")
     }
 
     private static func readSample(_ file: URL?) -> Library {
@@ -57,6 +82,9 @@ final class Store {
         draft = nil
         sending = false
         client = next
+        accountScreen = .sample
+        screenDefaults?.set(accountScreen.rawValue, forKey: "accountScreen")
+        browser = nil
         accountVersion = UUID()
         library = next.map { Library(me: $0.session.user) } ?? Self.readSample(file)
         loaded = []

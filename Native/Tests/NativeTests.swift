@@ -9,6 +9,32 @@ final class NativeTests: XCTestCase {
         return Store(prefs: Preferences(defaults: defaults), isolated: true)
     }
 
+    func testWebsitePolicy() {
+        XCTAssertTrue(TwitterSite.allows(TwitterSite.login))
+        XCTAssertTrue(TwitterSite.allows(TwitterSite.home))
+        XCTAssertTrue(TwitterSite.allows(URL(string: "https://mobile.twitter.com/")!))
+        for link in [
+            "http://x.com/", "https://x.com.example.org/", "https://example.org/?x.com",
+            "https://x.com@other.org/", "https://x.com:8000/", "https://notx.com", "file:///tmp/",
+        ] {
+            XCTAssertFalse(TwitterSite.allows(URL(string: link)!), link)
+        }
+    }
+
+    func testWebsiteDoesNotReplaceNativeAccountData() async {
+        let store = fresh()
+        let sample = store.library.me
+        store.show(.twitter)
+        XCTAssertEqual(store.accountScreen, .twitter)
+        XCTAssertNil(store.client)
+        XCTAssertNotNil(store.browser)
+        await store.browser?.clear()
+        store.show(.welcome)
+        XCTAssertNil(store.browser)
+        store.show(.sample)
+        XCTAssertEqual(store.library.me, sample)
+    }
+
     func testUpstreamDefaultsAndMatcher() {
         let prefs = fresh().prefs
         XCTAssertTrue(prefs.enabled("hide_view_count"))

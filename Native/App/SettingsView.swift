@@ -40,7 +40,7 @@ struct SettingsView: View {
                             Avatar(person: store.library.me, size: 54)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(store.sample ? "Sample Account" : store.library.me.name).font(.headline)
-                                Text(store.sample ? "Connect to X" : store.library.me.handle)
+                                Text(store.sample ? "Sign In to Twitter" : store.library.me.handle)
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
                         }.padding(.vertical, 4)
@@ -85,7 +85,7 @@ struct SettingsView: View {
                         Label("Original Project", systemImage: "bird")
                     }
                 } footer: {
-                    Text("NeoFreeBird for iOS · 1.0\nIndependent fork of NeoFreeBird. GPLv3.")
+                    Text("NeoFreeBird for iOS · 1.1\nIndependent fork of NeoFreeBird. GPLv3.")
                 }
             }
             .navigationTitle("Settings")
@@ -307,7 +307,6 @@ private struct TransferSettings: View {
 
 private struct AccountSettings: View {
     @Environment(Store.self) private var store
-    @Environment(\.webAuthenticationSession) private var web
     @AppStorage("xClientID") private var clientID = ""
     @State private var busy = false
     @State private var signOut = false
@@ -315,29 +314,34 @@ private struct AccountSettings: View {
         Form {
             if store.sample {
                 Section {
+                    Button("Sign In to Twitter", systemImage: "person.crop.circle") {
+                        store.show(.twitter)
+                    }
+                    .disabled(busy)
+                } footer: {
                     Text(
-                        "The sample feed uses fictional people and generated photos. Posts, reactions and messages stay on this device."
+                        "Use Twitter on x.com inside NeoFreeBird. No developer account or API key is needed. The sample feed stays on this device."
                     )
                 }
                 Section {
-                    TextField("OAuth 2.0 Client ID", text: $clientID)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Button("Sign In with X") { Task { await connect() } }
-                        .disabled(busy || clientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    if busy { ProgressView() }
-                } header: {
-                    Text("X API")
-                } footer: {
-                    Text(
-                        "Use the public client ID of a Native App in the X Developer Console. API access and usage charges depend on your X plan."
-                    )
-                }
-                Section("Callback URL") {
-                    Text(Authorization.redirect).textSelection(.enabled).font(.callout.monospaced())
-                    Button("Copy Callback URL", systemImage: "doc.on.doc") {
-                        UIPasteboard.general.string = Authorization.redirect
+                    if let id = Authorization.configuredClientID {
+                        NativeSignIn(clientID: id, busy: $busy)
+                    } else {
+                        DisclosureGroup("Advanced · Native X API") {
+                            TextField("OAuth 2.0 Client ID", text: $clientID)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            NativeSignIn(clientID: clientID, busy: $busy)
+                            Text(
+                                "Use the public client ID of a Native App in the X Developer Console. API access and usage charges depend on your X plan."
+                            )
+                            .font(.footnote).foregroundStyle(.secondary)
+                            Text(Authorization.redirect).textSelection(.enabled).font(.callout.monospaced())
+                            Button("Copy Callback URL", systemImage: "doc.on.doc") {
+                                UIPasteboard.general.string = Authorization.redirect
+                            }
+                            Link("X Developer Console", destination: URL(string: "https://console.x.com")!)
+                        }
                     }
-                    Link("X Developer Console", destination: URL(string: "https://console.x.com")!)
                 }
             } else {
                 Section {
@@ -355,6 +359,20 @@ private struct AccountSettings: View {
                 do { try store.switchAccount(nil) } catch { store.report(error) }
             }
         }
+    }
+
+}
+
+struct NativeSignIn: View {
+    let clientID: String
+    @Binding var busy: Bool
+    @Environment(Store.self) private var store
+    @Environment(\.webAuthenticationSession) private var web
+
+    var body: some View {
+        Button("Sign In to Native Timeline") { Task { await connect() } }
+            .disabled(busy || clientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        if busy { ProgressView() }
     }
 
     private func connect() async {

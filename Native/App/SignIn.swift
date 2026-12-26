@@ -9,6 +9,16 @@ struct ClientError: LocalizedError {
 }
 
 struct Authorization {
+    // An app operator can supply one public OAuth client ID at build time.
+    // Neither mode requires a client secret on the device.
+    static var configuredClientID: String? {
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "NeoFreeBirdXClientID") as? String else {
+            return nil
+        }
+        let id = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return id.isEmpty || id.hasPrefix("$(") ? nil : id
+    }
+
     static let redirect = "neofreebird://oauth/callback"
     static let scopes =
         "tweet.read tweet.write users.read follows.read follows.write like.read like.write bookmark.read bookmark.write dm.read dm.write media offline.access"

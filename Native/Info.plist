@@ -35,6 +35,8 @@
 	<string>Unlock NeoFreeBird to see your timeline and messages.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save photos and videos you choose to your library.</string>
+	<key>NeoFreeBirdXClientID</key>
+	<string>$(NFB_X_CLIENT_ID)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

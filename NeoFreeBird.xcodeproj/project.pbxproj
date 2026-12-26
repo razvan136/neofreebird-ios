@@ -13,6 +13,7 @@
 		356F17167338B1505927839C /* TransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1FC31F77595F3E985425D /* TransportTests.swift */; };
 		373AF0350A0203030CCE7789 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48F3A8F3990D3B05757CF00D /* Model.swift */; };
 		37D07D6780FEF0B6563AA0F7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 050F978A4A1DD3509275E7FC /* SettingsView.swift */; };
+		3B217044BEAE581E843C78D1 /* TwitterWeb.swift in Sources */ = {isa = PBXBuildFile; fileRef = B25D2320D7A1B856825C2A70 /* TwitterWeb.swift */; };
 		49DE37074F33B64A414D0307 /* RenameWords.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9700E505C38884F934078507 /* RenameWords.strings */; };
 		4B627E3CF391E3A77DC4674E /* Bridge.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5CE8EF57DE716618D0AF1023 /* Bridge.jpg */; };
 		4E2E56035171860D57E7D2BF /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5FA5C291FC8A85CE72CBB2 /* Preferences.swift */; };
@@ -101,6 +102,7 @@
 		AC9C1A696AE8861A5334F505 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AF94603C4B1DB9F84D877AF8 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B01CEBF2765C9243822889E7 /* Media.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Media.swift; sourceTree = "<group>"; };
+		B25D2320D7A1B856825C2A70 /* TwitterWeb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwitterWeb.swift; sourceTree = "<group>"; };
 		B87DE217B1AF01C1F879025C /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
 		BF8BD7BFC319C4C6E3450D5F /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/RenameOverrides.strings; sourceTree = "<group>"; };
 		C6CFD271ED178427C22A0C9D /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/RenamePhrases.strings"; sourceTree = "<group>"; };
@@ -207,6 +209,7 @@
 				0044DFB96FE9CCAE61CC6837 /* Shared.h */,
 				38C85BFB0C5EA0848537889C /* SignIn.swift */,
 				83834A50DA5230463BF287DD /* Store.swift */,
+				B25D2320D7A1B856825C2A70 /* TwitterWeb.swift */,
 				E85D567F0C6EA2F87AD59B05 /* XClient.swift */,
 				5724E2BFA7BE44FFF607A17A /* XResponses.swift */,
 			);
@@ -443,6 +446,7 @@
 				37D07D6780FEF0B6563AA0F7 /* SettingsView.swift in Sources */,
 				4E743C4E4B7C9F99718419E9 /* SignIn.swift in Sources */,
 				9E3D7B805D36F6179BB3A0BE /* Store.swift in Sources */,
+				3B217044BEAE581E843C78D1 /* TwitterWeb.swift in Sources */,
 				257B0BE41D3362404EE217AA /* XClient.swift in Sources */,
 				B76074C626CFC52F558A0AD7 /* XResponses.swift in Sources */,
 			);
@@ -588,7 +592,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -604,7 +608,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/src";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -687,7 +691,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -709,7 +713,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/src";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
