@@ -1,0 +1,89 @@
+name: NeoFreeBird
+options:
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+  xcodeVersion: "27.2"
+settings:
+  base:
+    HEADER_SEARCH_PATHS: "$(SRCROOT)/src"
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    GENERATE_INFOPLIST_FILE: YES
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: "1.0"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+targets:
+  NeoFreeBird:
+    type: application
+    platform: iOS
+    sources:
+      - Native/App
+      - Native/Assets.xcassets
+      - Native/Samples
+      - src/Core/BHTLinkPrivacy.m
+      - src/Core/BHTSettings.m
+      - src/CustomTabBar/NativeTabSelectionStore.m
+      - src/Core/BHTTerminology.m
+      - resources/icon_rounded.png
+      - path: layout/Library/Application Support/BHT/BHTwitter.bundle
+        excludes: ["*.js", "*.rtf", "*.svg", "Info.plist"]
+        type: group
+        buildPhase: resources
+    info:
+      path: Native/Info.plist
+      properties:
+        CFBundleDisplayName: NeoFreeBird
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [neofreebird]
+            CFBundleURLName: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        NSFaceIDUsageDescription: Unlock NeoFreeBird to see your timeline and messages.
+        NSPhotoLibraryAddUsageDescription: Save photos and videos you choose to your library.
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.razvan136.NeoFreeBird
+        SWIFT_OBJC_BRIDGING_HEADER: Native/App/Shared.h
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) NFB_NATIVE=1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+  NeoFreeBirdTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Native/Tests]
+    dependencies:
+      - target: NeoFreeBird
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.razvan136.NeoFreeBirdTests
+  NeoFreeBirdUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Native/UITests]
+    dependencies:
+      - target: NeoFreeBird
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.razvan136.NeoFreeBirdUITests
+schemes:
+  NeoFreeBird:
+    build:
+      targets:
+        NeoFreeBird: all
+    test:
+      targets: [NeoFreeBirdTests, NeoFreeBirdUITests]

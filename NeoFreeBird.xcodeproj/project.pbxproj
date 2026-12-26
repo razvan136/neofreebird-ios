@@ -1,0 +1,835 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00B79D7E56EA3A3127750F2D /* icon_rounded.png in Resources */ = {isa = PBXBuildFile; fileRef = F5F00A31EB80D28FB06875F7 /* icon_rounded.png */; };
+		2475D3106DF9316EB6F29CCB /* NeoFreeBird.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD775540228D814B9F03FC5C /* NeoFreeBird.swift */; };
+		257B0BE41D3362404EE217AA /* XClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E85D567F0C6EA2F87AD59B05 /* XClient.swift */; };
+		356F17167338B1505927839C /* TransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1FC31F77595F3E985425D /* TransportTests.swift */; };
+		373AF0350A0203030CCE7789 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48F3A8F3990D3B05757CF00D /* Model.swift */; };
+		37D07D6780FEF0B6563AA0F7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 050F978A4A1DD3509275E7FC /* SettingsView.swift */; };
+		49DE37074F33B64A414D0307 /* RenameWords.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9700E505C38884F934078507 /* RenameWords.strings */; };
+		4B627E3CF391E3A77DC4674E /* Bridge.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5CE8EF57DE716618D0AF1023 /* Bridge.jpg */; };
+		4E2E56035171860D57E7D2BF /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5FA5C291FC8A85CE72CBB2 /* Preferences.swift */; };
+		4E743C4E4B7C9F99718419E9 /* SignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C85BFB0C5EA0848537889C /* SignIn.swift */; };
+		595F4185C9894B020F9B9057 /* pop.aac in Resources */ = {isa = PBXBuildFile; fileRef = 43712AF0AB04F49C4C518002 /* pop.aac */; };
+		5ADF5C0C44CEE7B81C97D0E0 /* NativeTabSelectionStore.m in Sources */ = {isa = PBXBuildFile; fileRef = FBA21637EC5BE35A86559BC0 /* NativeTabSelectionStore.m */; };
+		62B58D295FDC092ADF2733BA /* RenameOverrides.strings in Resources */ = {isa = PBXBuildFile; fileRef = B613481DCB95B87F76E6D973 /* RenameOverrides.strings */; };
+		69B1896851CF8A6B6322688A /* RenamePhrases.strings in Resources */ = {isa = PBXBuildFile; fileRef = 711799B9076FDDA4D3A484AF /* RenamePhrases.strings */; };
+		6CA43C72DB82FED3343B092E /* BHTLinkPrivacy.m in Sources */ = {isa = PBXBuildFile; fileRef = 5BAC089AFFAC7CA8ED6EB02D /* BHTLinkPrivacy.m */; };
+		6DCB93CBD6043B600B56100B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0E49E0C8C6F3D59FF6C35AC /* Assets.xcassets */; };
+		74E9B590208D5D54B1D5140C /* Composer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD8A52B662167395E9600663 /* Composer.swift */; };
+		75E5238159A8AA9D7BFE1CEC /* BHTTerminology.m in Sources */ = {isa = PBXBuildFile; fileRef = 17ACE9724CC0E5A51C1EE4E9 /* BHTTerminology.m */; };
+		8B132A5964A1CB60CAC3E002 /* psst2.aac in Resources */ = {isa = PBXBuildFile; fileRef = 0F1D704DD5BA4F749A953E96 /* psst2.aac */; };
+		8ED1770D342BE2A5E7E13A69 /* NativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BB1099DA284E6C0760032D /* NativeTests.swift */; };
+		98AC8BC77A5CC5D3173D8CBD /* PostRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC802F607BA8B59083E0314C /* PostRow.swift */; };
+		9E3D7B805D36F6179BB3A0BE /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83834A50DA5230463BF287DD /* Store.swift */; };
+		B76074C626CFC52F558A0AD7 /* XResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5724E2BFA7BE44FFF607A17A /* XResponses.swift */; };
+		C6861B22F35CA44CD933411F /* Media.swift in Sources */ = {isa = PBXBuildFile; fileRef = B01CEBF2765C9243822889E7 /* Media.swift */; };
+		CBDFBE8627DF7C861E27F12C /* Explore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6441E4851DFA9A154F4569E5 /* Explore.swift */; };
+		E5D6C511B9C3C1C3AF39E49F /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 85B8ACAED3F08E07BFFB56A4 /* Localizable.strings */; };
+		EE23D0C39DCA0688E30A91C6 /* BHTSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FC10FBE7773BA468477FAB3 /* BHTSettings.m */; };
+		F4363C8D3E28564CB181645B /* AppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F842AF26535873F2179E3E2 /* AppUITests.swift */; };
+		F4CD2C4C8E657AC24BBA98E4 /* People.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E2B5CB42627B7DC05DE803FD /* People.jpg */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C677C1D8FDC663E95EAA0139 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1F19EC2A34D438BE73A7E7DF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 27E94454096F4AE2CC76CC82;
+			remoteInfo = NeoFreeBird;
+		};
+		F2D5D60C6DD9CBD28F12E322 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1F19EC2A34D438BE73A7E7DF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 27E94454096F4AE2CC76CC82;
+			remoteInfo = NeoFreeBird;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0044DFB96FE9CCAE61CC6837 /* Shared.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Shared.h; sourceTree = "<group>"; };
+		050F978A4A1DD3509275E7FC /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		05BDD1E52EEA9A8828924CE4 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		066E06E3337B3233B36B9FAA /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		0F1D704DD5BA4F749A953E96 /* psst2.aac */ = {isa = PBXFileReference; path = psst2.aac; sourceTree = "<group>"; };
+		17ACE9724CC0E5A51C1EE4E9 /* BHTTerminology.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BHTTerminology.m; sourceTree = "<group>"; };
+		19D6657D69A6882773D50F2B /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/RenameOverrides.strings; sourceTree = "<group>"; };
+		1DCFD8910B9EB24670DCBF5A /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		1F10C6FEA0CA19F21CCC5DDE /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/Localizable.strings; sourceTree = "<group>"; };
+		236F452738267B2489B687E7 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		2403195D82B4E82464B317B8 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/RenameWords.strings"; sourceTree = "<group>"; };
+		2EFE85A1883402C163A76A2C /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		2FAF9A88877B20493AEBD0F7 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
+		30F8F77B6B13A8D260DC41AB /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
+		33C96F4C123CA853A0FE5683 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
+		38C85BFB0C5EA0848537889C /* SignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignIn.swift; sourceTree = "<group>"; };
+		3D425BB592682595ABB8883A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		4109732C96B0201E4A8FA973 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		43712AF0AB04F49C4C518002 /* pop.aac */ = {isa = PBXFileReference; path = pop.aac; sourceTree = "<group>"; };
+		44F993EEF9B5CA9EBC46EFD0 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
+		48F3A8F3990D3B05757CF00D /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		4E1A78DBE1EF3710F92A670B /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/RenameWords.strings"; sourceTree = "<group>"; };
+		4FC10FBE7773BA468477FAB3 /* BHTSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BHTSettings.m; sourceTree = "<group>"; };
+		56510F363BE580DBC5224D01 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		5724E2BFA7BE44FFF607A17A /* XResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XResponses.swift; sourceTree = "<group>"; };
+		5BAC089AFFAC7CA8ED6EB02D /* BHTLinkPrivacy.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BHTLinkPrivacy.m; sourceTree = "<group>"; };
+		5CE8EF57DE716618D0AF1023 /* Bridge.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Bridge.jpg; sourceTree = "<group>"; };
+		5D1CDB10E93BD1474BD4587D /* hr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hr; path = hr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		6441E4851DFA9A154F4569E5 /* Explore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Explore.swift; sourceTree = "<group>"; };
+		693BAB846C85FBC3B3DFF02F /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/RenameWords.strings"; sourceTree = "<group>"; };
+		69C56E15DFC019850A9F6C15 /* NeoFreeBird.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NeoFreeBird.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6DFB13E9E7A04F6E1FB75934 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		6F842AF26535873F2179E3E2 /* AppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUITests.swift; sourceTree = "<group>"; };
+		70A0A0A41F6C74667583F984 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		83834A50DA5230463BF287DD /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		83BB1099DA284E6C0760032D /* NativeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTests.swift; sourceTree = "<group>"; };
+		8B5FA5C291FC8A85CE72CBB2 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		8E520FD4C761A11BBBC452C4 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		8F0A7C0BBED20FAAB15E7FF0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
+		94E6EF30E968AAF86FC14876 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		A1A1FC31F77595F3E985425D /* TransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportTests.swift; sourceTree = "<group>"; };
+		A24ED8E56E028FBBE472B0E1 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		AC9C1A696AE8861A5334F505 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		AF94603C4B1DB9F84D877AF8 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		B01CEBF2765C9243822889E7 /* Media.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Media.swift; sourceTree = "<group>"; };
+		B87DE217B1AF01C1F879025C /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
+		BF8BD7BFC319C4C6E3450D5F /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/RenameOverrides.strings; sourceTree = "<group>"; };
+		C6CFD271ED178427C22A0C9D /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/RenamePhrases.strings"; sourceTree = "<group>"; };
+		C6E4BF2E9CF6F051F95FC8F3 /* zh_CN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh_CN; path = zh_CN.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		C8E88FF8415B1ACDDE256880 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C9CEC1DD1C474BD7D6F23FD4 /* zh_CN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh_CN; path = zh_CN.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
+		CEF6D8BDD6BE977EB84D4193 /* NeoFreeBirdTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NeoFreeBirdTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D0DEB88859A89E7A87F05096 /* zh_CN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh_CN; path = zh_CN.lproj/Localizable.strings; sourceTree = "<group>"; };
+		D37EC200679627AD8D2033EE /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
+		D524FAD33F38858A06EF4C10 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/RenameOverrides.strings; sourceTree = "<group>"; };
+		D92235F1F4BEF2AB3F207BDB /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
+		D97D9DC057B27BABC3C697B0 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/RenameOverrides.strings; sourceTree = "<group>"; };
+		DA313F3D260323B4ADF54128 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/RenameOverrides.strings; sourceTree = "<group>"; };
+		E0E49E0C8C6F3D59FF6C35AC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E2B5CB42627B7DC05DE803FD /* People.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = People.jpg; sourceTree = "<group>"; };
+		E85D567F0C6EA2F87AD59B05 /* XClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XClient.swift; sourceTree = "<group>"; };
+		E9E540B7C61F78E92C4D0EFD /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/RenameOverrides.strings"; sourceTree = "<group>"; };
+		EDCDD2DD6CB2F20304912F78 /* NeoFreeBirdUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NeoFreeBirdUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F35EF4C100052D2EB64D05C8 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/RenameWords.strings; sourceTree = "<group>"; };
+		F5F00A31EB80D28FB06875F7 /* icon_rounded.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = icon_rounded.png; sourceTree = "<group>"; };
+		FBA21637EC5BE35A86559BC0 /* NativeTabSelectionStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NativeTabSelectionStore.m; sourceTree = "<group>"; };
+		FC802F607BA8B59083E0314C /* PostRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostRow.swift; sourceTree = "<group>"; };
+		FD775540228D814B9F03FC5C /* NeoFreeBird.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeoFreeBird.swift; sourceTree = "<group>"; };
+		FD8A52B662167395E9600663 /* Composer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Composer.swift; sourceTree = "<group>"; };
+		FE556E0EB2A168763CE406B6 /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/Localizable.strings; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		032B11B4AAC7C87FD3E7444A /* Application Support */ = {
+			isa = PBXGroup;
+			children = (
+				673CF124F70FB6A560FE5E07 /* BHT */,
+			);
+			path = "Application Support";
+			sourceTree = "<group>";
+		};
+		32C6268B218AFCE8AECA794F /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				83BB1099DA284E6C0760032D /* NativeTests.swift */,
+				A1A1FC31F77595F3E985425D /* TransportTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		510F8DB596FC1792A6B36C12 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				6F842AF26535873F2179E3E2 /* AppUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		51608E95548315A961387955 = {
+			isa = PBXGroup;
+			children = (
+				57A05184F0D62E80A34FB6DB /* layout */,
+				738169C04CBFE8CBE945938A /* Native */,
+				96AE88B5563CB192E2935CE4 /* resources */,
+				8D57254C70616D965BD8DE4A /* src */,
+				ED744A658A959A0DF977A9E6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		57A05184F0D62E80A34FB6DB /* layout */ = {
+			isa = PBXGroup;
+			children = (
+				DFA78DCA4448DEB66A54FEDE /* Library */,
+			);
+			path = layout;
+			sourceTree = "<group>";
+		};
+		673CF124F70FB6A560FE5E07 /* BHT */ = {
+			isa = PBXGroup;
+			children = (
+				D3B905B2ACDED30FFBFE8D81 /* BHTwitter.bundle */,
+			);
+			path = BHT;
+			sourceTree = "<group>";
+		};
+		738169C04CBFE8CBE945938A /* Native */ = {
+			isa = PBXGroup;
+			children = (
+				E0E49E0C8C6F3D59FF6C35AC /* Assets.xcassets */,
+				73FD391D2B6555FE2AB3C6B4 /* App */,
+				810270F10357A92676D19AE5 /* Samples */,
+				32C6268B218AFCE8AECA794F /* Tests */,
+				510F8DB596FC1792A6B36C12 /* UITests */,
+			);
+			path = Native;
+			sourceTree = "<group>";
+		};
+		73FD391D2B6555FE2AB3C6B4 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				FD8A52B662167395E9600663 /* Composer.swift */,
+				6441E4851DFA9A154F4569E5 /* Explore.swift */,
+				B01CEBF2765C9243822889E7 /* Media.swift */,
+				48F3A8F3990D3B05757CF00D /* Model.swift */,
+				FD775540228D814B9F03FC5C /* NeoFreeBird.swift */,
+				FC802F607BA8B59083E0314C /* PostRow.swift */,
+				8B5FA5C291FC8A85CE72CBB2 /* Preferences.swift */,
+				050F978A4A1DD3509275E7FC /* SettingsView.swift */,
+				0044DFB96FE9CCAE61CC6837 /* Shared.h */,
+				38C85BFB0C5EA0848537889C /* SignIn.swift */,
+				83834A50DA5230463BF287DD /* Store.swift */,
+				E85D567F0C6EA2F87AD59B05 /* XClient.swift */,
+				5724E2BFA7BE44FFF607A17A /* XResponses.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		810270F10357A92676D19AE5 /* Samples */ = {
+			isa = PBXGroup;
+			children = (
+				5CE8EF57DE716618D0AF1023 /* Bridge.jpg */,
+				E2B5CB42627B7DC05DE803FD /* People.jpg */,
+			);
+			path = Samples;
+			sourceTree = "<group>";
+		};
+		8D57254C70616D965BD8DE4A /* src */ = {
+			isa = PBXGroup;
+			children = (
+				C43680864DD46A4B2A2445BE /* Core */,
+				E1319E21DF4A69282969E321 /* CustomTabBar */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		96AE88B5563CB192E2935CE4 /* resources */ = {
+			isa = PBXGroup;
+			children = (
+				F5F00A31EB80D28FB06875F7 /* icon_rounded.png */,
+			);
+			path = resources;
+			sourceTree = "<group>";
+		};
+		C43680864DD46A4B2A2445BE /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				5BAC089AFFAC7CA8ED6EB02D /* BHTLinkPrivacy.m */,
+				4FC10FBE7773BA468477FAB3 /* BHTSettings.m */,
+				17ACE9724CC0E5A51C1EE4E9 /* BHTTerminology.m */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		D3B905B2ACDED30FFBFE8D81 /* BHTwitter.bundle */ = {
+			isa = PBXGroup;
+			children = (
+				43712AF0AB04F49C4C518002 /* pop.aac */,
+				0F1D704DD5BA4F749A953E96 /* psst2.aac */,
+				85B8ACAED3F08E07BFFB56A4 /* Localizable.strings */,
+				B613481DCB95B87F76E6D973 /* RenameOverrides.strings */,
+				711799B9076FDDA4D3A484AF /* RenamePhrases.strings */,
+				9700E505C38884F934078507 /* RenameWords.strings */,
+			);
+			path = BHTwitter.bundle;
+			sourceTree = "<group>";
+		};
+		DFA78DCA4448DEB66A54FEDE /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				032B11B4AAC7C87FD3E7444A /* Application Support */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
+		E1319E21DF4A69282969E321 /* CustomTabBar */ = {
+			isa = PBXGroup;
+			children = (
+				FBA21637EC5BE35A86559BC0 /* NativeTabSelectionStore.m */,
+			);
+			path = CustomTabBar;
+			sourceTree = "<group>";
+		};
+		ED744A658A959A0DF977A9E6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				69C56E15DFC019850A9F6C15 /* NeoFreeBird.app */,
+				CEF6D8BDD6BE977EB84D4193 /* NeoFreeBirdTests.xctest */,
+				EDCDD2DD6CB2F20304912F78 /* NeoFreeBirdUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		27E94454096F4AE2CC76CC82 /* NeoFreeBird */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E165300F3B837C59BB065F4 /* Build configuration list for PBXNativeTarget "NeoFreeBird" */;
+			buildPhases = (
+				2A1BD8C3EAFCE35AE2F29927 /* Sources */,
+				1626AD7A2C827F569B757544 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NeoFreeBird;
+			packageProductDependencies = (
+			);
+			productName = NeoFreeBird;
+			productReference = 69C56E15DFC019850A9F6C15 /* NeoFreeBird.app */;
+			productType = "com.apple.product-type.application";
+		};
+		293BE9DD16E404743EA69021 /* NeoFreeBirdUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 467BCAFE37732D9C76E60006 /* Build configuration list for PBXNativeTarget "NeoFreeBirdUITests" */;
+			buildPhases = (
+				9414D6CEDD08DD7D90F47ED9 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C46903BF492777678CEA4D77 /* PBXTargetDependency */,
+			);
+			name = NeoFreeBirdUITests;
+			packageProductDependencies = (
+			);
+			productName = NeoFreeBirdUITests;
+			productReference = EDCDD2DD6CB2F20304912F78 /* NeoFreeBirdUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		2A367E176B05163A0B66533B /* NeoFreeBirdTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DABF23F4067D0F224C33CBE6 /* Build configuration list for PBXNativeTarget "NeoFreeBirdTests" */;
+			buildPhases = (
+				D796EF1AE5B89DE44BE68439 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				020ED187CAE26847787B93AA /* PBXTargetDependency */,
+			);
+			name = NeoFreeBirdTests;
+			packageProductDependencies = (
+			);
+			productName = NeoFreeBirdTests;
+			productReference = CEF6D8BDD6BE977EB84D4193 /* NeoFreeBirdTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1F19EC2A34D438BE73A7E7DF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					27E94454096F4AE2CC76CC82 = {
+						ProvisioningStyle = Automatic;
+					};
+					293BE9DD16E404743EA69021 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 27E94454096F4AE2CC76CC82;
+					};
+					2A367E176B05163A0B66533B = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 25942F5FDBEB3253CDE31F76 /* Build configuration list for PBXProject "NeoFreeBird" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				ar,
+				de,
+				en,
+				es,
+				fr,
+				hr,
+				id,
+				ja,
+				ko,
+				pl,
+				"pt-BR",
+				"pt-PT",
+				ru,
+				sv,
+				tr,
+				uk,
+				"zh-Hant",
+				zh_CN,
+			);
+			mainGroup = 51608E95548315A961387955;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = ED744A658A959A0DF977A9E6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				27E94454096F4AE2CC76CC82 /* NeoFreeBird */,
+				2A367E176B05163A0B66533B /* NeoFreeBirdTests */,
+				293BE9DD16E404743EA69021 /* NeoFreeBirdUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1626AD7A2C827F569B757544 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6DCB93CBD6043B600B56100B /* Assets.xcassets in Resources */,
+				4B627E3CF391E3A77DC4674E /* Bridge.jpg in Resources */,
+				E5D6C511B9C3C1C3AF39E49F /* Localizable.strings in Resources */,
+				F4CD2C4C8E657AC24BBA98E4 /* People.jpg in Resources */,
+				62B58D295FDC092ADF2733BA /* RenameOverrides.strings in Resources */,
+				69B1896851CF8A6B6322688A /* RenamePhrases.strings in Resources */,
+				49DE37074F33B64A414D0307 /* RenameWords.strings in Resources */,
+				00B79D7E56EA3A3127750F2D /* icon_rounded.png in Resources */,
+				595F4185C9894B020F9B9057 /* pop.aac in Resources */,
+				8B132A5964A1CB60CAC3E002 /* psst2.aac in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2A1BD8C3EAFCE35AE2F29927 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6CA43C72DB82FED3343B092E /* BHTLinkPrivacy.m in Sources */,
+				EE23D0C39DCA0688E30A91C6 /* BHTSettings.m in Sources */,
+				75E5238159A8AA9D7BFE1CEC /* BHTTerminology.m in Sources */,
+				74E9B590208D5D54B1D5140C /* Composer.swift in Sources */,
+				CBDFBE8627DF7C861E27F12C /* Explore.swift in Sources */,
+				C6861B22F35CA44CD933411F /* Media.swift in Sources */,
+				373AF0350A0203030CCE7789 /* Model.swift in Sources */,
+				5ADF5C0C44CEE7B81C97D0E0 /* NativeTabSelectionStore.m in Sources */,
+				2475D3106DF9316EB6F29CCB /* NeoFreeBird.swift in Sources */,
+				98AC8BC77A5CC5D3173D8CBD /* PostRow.swift in Sources */,
+				4E2E56035171860D57E7D2BF /* Preferences.swift in Sources */,
+				37D07D6780FEF0B6563AA0F7 /* SettingsView.swift in Sources */,
+				4E743C4E4B7C9F99718419E9 /* SignIn.swift in Sources */,
+				9E3D7B805D36F6179BB3A0BE /* Store.swift in Sources */,
+				257B0BE41D3362404EE217AA /* XClient.swift in Sources */,
+				B76074C626CFC52F558A0AD7 /* XResponses.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9414D6CEDD08DD7D90F47ED9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4363C8D3E28564CB181645B /* AppUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D796EF1AE5B89DE44BE68439 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8ED1770D342BE2A5E7E13A69 /* NativeTests.swift in Sources */,
+				356F17167338B1505927839C /* TransportTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		020ED187CAE26847787B93AA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 27E94454096F4AE2CC76CC82 /* NeoFreeBird */;
+			targetProxy = C677C1D8FDC663E95EAA0139 /* PBXContainerItemProxy */;
+		};
+		C46903BF492777678CEA4D77 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 27E94454096F4AE2CC76CC82 /* NeoFreeBird */;
+			targetProxy = F2D5D60C6DD9CBD28F12E322 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		711799B9076FDDA4D3A484AF /* RenamePhrases.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B87DE217B1AF01C1F879025C /* ar */,
+				8F0A7C0BBED20FAAB15E7FF0 /* en */,
+				33C96F4C123CA853A0FE5683 /* pl */,
+				D92235F1F4BEF2AB3F207BDB /* tr */,
+				C9CEC1DD1C474BD7D6F23FD4 /* zh_CN */,
+				C6CFD271ED178427C22A0C9D /* zh-Hant */,
+			);
+			name = RenamePhrases.strings;
+			sourceTree = "<group>";
+		};
+		85B8ACAED3F08E07BFFB56A4 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				05BDD1E52EEA9A8828924CE4 /* ar */,
+				4109732C96B0201E4A8FA973 /* de */,
+				C8E88FF8415B1ACDDE256880 /* en */,
+				AF94603C4B1DB9F84D877AF8 /* es */,
+				AC9C1A696AE8861A5334F505 /* fr */,
+				5D1CDB10E93BD1474BD4587D /* hr */,
+				D37EC200679627AD8D2033EE /* id */,
+				2EFE85A1883402C163A76A2C /* ja */,
+				2FAF9A88877B20493AEBD0F7 /* ko */,
+				30F8F77B6B13A8D260DC41AB /* pl */,
+				066E06E3337B3233B36B9FAA /* pt-BR */,
+				94E6EF30E968AAF86FC14876 /* pt-PT */,
+				44F993EEF9B5CA9EBC46EFD0 /* ru */,
+				FE556E0EB2A168763CE406B6 /* sv */,
+				70A0A0A41F6C74667583F984 /* tr */,
+				1F10C6FEA0CA19F21CCC5DDE /* uk */,
+				D0DEB88859A89E7A87F05096 /* zh_CN */,
+				236F452738267B2489B687E7 /* zh-Hant */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		9700E505C38884F934078507 /* RenameWords.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				6DFB13E9E7A04F6E1FB75934 /* ar */,
+				3D425BB592682595ABB8883A /* en */,
+				F35EF4C100052D2EB64D05C8 /* es */,
+				8E520FD4C761A11BBBC452C4 /* fr */,
+				1DCFD8910B9EB24670DCBF5A /* ja */,
+				56510F363BE580DBC5224D01 /* pl */,
+				4E1A78DBE1EF3710F92A670B /* pt-BR */,
+				693BAB846C85FBC3B3DFF02F /* pt-PT */,
+				A24ED8E56E028FBBE472B0E1 /* tr */,
+				C6E4BF2E9CF6F051F95FC8F3 /* zh_CN */,
+				2403195D82B4E82464B317B8 /* zh-Hant */,
+			);
+			name = RenameWords.strings;
+			sourceTree = "<group>";
+		};
+		B613481DCB95B87F76E6D973 /* RenameOverrides.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				DA313F3D260323B4ADF54128 /* ar */,
+				D524FAD33F38858A06EF4C10 /* en */,
+				19D6657D69A6882773D50F2B /* fr */,
+				D97D9DC057B27BABC3C697B0 /* pl */,
+				BF8BD7BFC319C4C6E3450D5F /* tr */,
+				E9E540B7C61F78E92C4D0EFD /* zh-Hant */,
+			);
+			name = RenameOverrides.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		07C1AAC87A717B9C2FACF2F9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/src";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		196B3B84160A4140382848B6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) NFB_NATIVE=1";
+				INFOPLIST_FILE = Native/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.razvan136.NeoFreeBird;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = Native/App/Shared.h;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		312D80804E3869FC043EE629 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.razvan136.NeoFreeBirdTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NeoFreeBird.app/NeoFreeBird";
+			};
+			name = Release;
+		};
+		82E24FBB95DED08A7E75E8DF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/src";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D71EE8BFBE009AF6A8E6F4FF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.razvan136.NeoFreeBirdTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NeoFreeBird.app/NeoFreeBird";
+			};
+			name = Debug;
+		};
+		D820F347B303EC387697CE61 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) NFB_NATIVE=1";
+				INFOPLIST_FILE = Native/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.razvan136.NeoFreeBird;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = Native/App/Shared.h;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		ECC15BA61B0F826A4BFC3BA7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.razvan136.NeoFreeBirdUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = NeoFreeBird;
+			};
+			name = Release;
+		};
+		F823FFBB81D151210C6CB243 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.razvan136.NeoFreeBirdUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = NeoFreeBird;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		25942F5FDBEB3253CDE31F76 /* Build configuration list for PBXProject "NeoFreeBird" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				82E24FBB95DED08A7E75E8DF /* Debug */,
+				07C1AAC87A717B9C2FACF2F9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		467BCAFE37732D9C76E60006 /* Build configuration list for PBXNativeTarget "NeoFreeBirdUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F823FFBB81D151210C6CB243 /* Debug */,
+				ECC15BA61B0F826A4BFC3BA7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6E165300F3B837C59BB065F4 /* Build configuration list for PBXNativeTarget "NeoFreeBird" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				196B3B84160A4140382848B6 /* Debug */,
+				D820F347B303EC387697CE61 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DABF23F4067D0F224C33CBE6 /* Build configuration list for PBXNativeTarget "NeoFreeBirdTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D71EE8BFBE009AF6A8E6F4FF /* Debug */,
+				312D80804E3869FC043EE629 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1F19EC2A34D438BE73A7E7DF /* Project object */;
+}

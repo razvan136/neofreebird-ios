@@ -1,220 +1,65 @@
-<div align="center">
-    <img src="resources/icon_rounded.png" alt="Twitter Bird Icon" width="130" height="130">
+# NeoFreeBird for iOS 27
 
+A standalone SwiftUI client built from [NeoFreeBird/app](https://github.com/NeoFreeBird/app). The native target runs on iPhone and iPad without the Twitter binary, Theos or a jailbreak. The original tweak and its [build guide](TWEAK.md) remain in this repository. The `v7` branch keeps the original project separate.
 
-  # NeoFreeBird
-  <i>The ultimate way to tweak your Twitter/X experience.</i>
-  Open the NeoFreeBird settings by holding the Twitter/X icon at the top of the main feed. See [Opening the settings](#opening-the-settings).
+<p>
+  <img src="docs/ios/light.png" alt="Following timeline in light appearance on iOS 27" width="300">
+  <img src="docs/ios/dark.png" alt="Following timeline in dark appearance on iOS 27" width="300">
+</p>
 
-  ## Twitter Branding
+## Run the app
 
-  <div>
-    <a href="https://intradeus.github.io/http-protocol-redirector?r=altstore://source?url=https://raw.githubusercontent.com/NeoFreeBird/app/refs/heads/v7/resources/AltSource.json"><img src="resources/badges/add_to_altstore.png" alt="Add to AltStore" height="40"></a>
-    &nbsp;
-    <a href="https://intradeus.github.io/http-protocol-redirector?r=sidestore://source?url=https://raw.githubusercontent.com/NeoFreeBird/app/refs/heads/v7/resources/AltSource.json"><img src="resources/badges/add_to_sidestore.png" alt="Add to SideStore" height="40"></a>
-    &nbsp;
-    <a href="https://intradeus.github.io/http-protocol-redirector?r=feather://source/https://raw.githubusercontent.com/NeoFreeBird/app/refs/heads/v7/resources/AltSource.json"><img src="resources/badges/add_to_feather.png" alt="Add to Feather" height="40"></a>
-    &nbsp;
-    <a href="https://github.com/NeoFreeBird/app/releases"><img src="resources/badges/download_from_github.png" alt="Download from GitHub" height="40"></a>
-    &nbsp;
-  </div>
+1. Open [NeoFreeBird.xcodeproj](NeoFreeBird.xcodeproj) in Xcode 27 or later. Select the **NeoFreeBird** scheme and an iOS 27 simulator.
+2. Press **⌘R**. The sample account works offline. Its fictional posts, messages and reactions stay on the device. The portraits and bridge photo are generated sample assets.
+3. Tap a post to read the thread, swipe to reply or bookmark, or tap a photo for the full-screen viewer. Tap the profile picture for your profile. Tap or hold the bird to open Settings. The filter menu also includes Settings.
 
-  ## X Branding
+For a physical device, select your development team under **Signing & Capabilities** and use an available bundle identifier. The checked-in project needs no package downloads. If you change the target structure, update [project.yml](project.yml) and regenerate with `xcodegen generate`.
 
-  <div>
-    <a href="https://intradeus.github.io/http-protocol-redirector?r=altstore://source?url=https://raw.githubusercontent.com/NeoFreeBird/app/refs/heads/v7/resources/AltSource-X.json"><img src="resources/badges/add_to_altstore.png" alt="Add to AltStore" height="40"></a>
-    &nbsp;
-    <a href="https://intradeus.github.io/http-protocol-redirector?r=sidestore://source?url=https://raw.githubusercontent.com/NeoFreeBird/app/refs/heads/v7/resources/AltSource-X.json"><img src="resources/badges/add_to_sidestore.png" alt="Add to SideStore" height="40"></a>
-    &nbsp;
-    <a href="https://intradeus.github.io/http-protocol-redirector?r=feather://source/https://raw.githubusercontent.com/NeoFreeBird/app/refs/heads/v7/resources/AltSource-X.json"><img src="resources/badges/add_to_feather.png" alt="Add to Feather" height="40"></a>
-    &nbsp;
-    <a href="https://github.com/NeoFreeBird/app/releases"><img src="resources/badges/download_from_github.png" alt="Download from GitHub" height="40"></a>
-    &nbsp;
-  </div>
-</div>
-<br>
+## Connect an X account
 
-# Opening the settings
+Live mode uses the [X API](https://docs.x.com/x-api/posts/timelines/introduction). Endpoint availability and usage charges depend on the developer account. No shared API credentials are included.
 
-Hold down the Twitter/X icon at the top of the main feed (the home timeline). The NeoFreeBird settings page opens.
+1. In the [X Developer Console](https://console.x.com), configure a Native App with [OAuth 2.0 authorization code and PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code). Register the exact callback URL `neofreebird://oauth/callback`. The requested scopes are listed in [SignIn.swift](Native/App/SignIn.swift).
+2. Open **Settings → Sample Account**. Enter your public OAuth 2.0 client ID. Keep client secrets out of the app and repository.
+3. Choose **Sign In with X**. The system authentication session presents X’s consent screen. Signing in switches to a separate live account. Live posts, follows, reactions, and messages affect that account.
+4. **Settings → Account → Sign Out** removes the local session from Keychain and restores the sample account. To withdraw the authorization on X, revoke the app in X’s connected-app settings.
 
-There is no NeoFreeBird entry in Twitter's own Settings and privacy menu, in Privacy and safety, or in the iOS Settings app. If you cannot find the settings, you are most likely looking in the wrong place.
+## What carries over
 
-# Which build do I need?
+| Area | Native support |
+| --- | --- |
+| Timeline | Following, mentions, recent search, profiles, replies, quote posts, polls, bookmarks, likes, pull to refresh, pagination and local filters |
+| Writing | Text, up to four photos, replies, quotes, deletion, confirmation prompts and timed Undo before sending |
+| Media and sharing | Full-screen photos, MP4 playback, system sharing, saving to Photos, text cards, custom sharing domain, expanded links and tracking removal |
+| Messages | Recent direct message conversations and text replies, including starting a chat from a profile |
+| Personalization | Per-account tab order, light and dark appearance, six accents, text styles, avatar shapes, Twitter names, counters, reply order and refresh sounds |
+| Privacy | Device authentication, search-history controls, local Home mutes and sensitive media warnings |
 
-| Build | Tweak | Branding and icons | For |
-|---|---|---|---|
-| `.ipa` (sideloaded) | yes | yes | AltStore, SideStore, Feather, Sideloadly, [BeamIPA](https://beamipa.app/install?repo=NeoFreeBird/app) |
-| `.tipa` (TrollStore) | yes | yes | TrollStore |
-| `.deb` | yes | no (intended) | Jailbroken devices |
+The interface uses native tab bars, lists, toolbars, sheets, Dynamic Type and system colors following [Apple’s iPhone design guidance](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios). The target shares the original preference registry, terminology engine, localization resources, link filtering, tab storage, timeline gutter calculation, bird artwork and sound effects. New interface copy is in English.
 
-DEB packages contain only the tweak, not the app, so they cannot change the app icon or name. This is intended behaviour for now. Use an IPA or TIPA build if you want the full NeoFreeBird branding.
+**Settings → Import and Export** reads and writes version 1 NeoFreeBird JSON files. It applies supported values after confirmation. Unknown or invalid values are skipped. Account data, per-account tab order and device lock stay out of exports.
 
-Which DEB to install:
-- `iphoneos-arm64`: rootless jailbreaks (palera1n default, Dopamine, and similar).
-- `iphoneos-arm`: rootful jailbreaks (for example palera1n started with `-f`).
+## Limits
 
-Installing the wrong one fails with an architecture error in Sileo.
+- The standalone client uses the chronological timeline and [recent search](https://docs.x.com/x-api/posts/search/introduction) for thread replies. Old or unavailable replies can be missing. People suggestions use authors already loaded. A poll opens on X for voting.
+- The inbox uses up to 100 recent DM events. Encrypted XChat, attachment sending, background delivery and push notifications are outside this build. Keep the app open until a queued post sends. The composer uses a local 280-character count and the server can apply different counting rules.
+- Reaction indicators reflect actions in this session and loaded bookmark or like pages. The live feed, local mutes and recent searches are in memory. The sample account persists locally.
+- Host-specific features such as modifying X’s own navigation, ads, Grok, feature switches, custom launch assets and private video player remain in the original tweak. They have no equivalent host in the SwiftUI target.
+- Live OAuth and account operations require an authorized developer app. Automated tests use sample data and simulated responses.
 
-# Troubleshooting
+## Tests
 
-**I cannot find the NeoFreeBird settings.**
-Hold down the Twitter/X icon at the top of the main feed. See [Opening the settings](#opening-the-settings).
+Run **Product → Test** in Xcode or use the command line with an installed iOS 27 simulator.
 
-**I installed the DEB and the app is unchanged.**
-Check that you installed the package matching your jailbreak type (see above), respring, and fully close and reopen Twitter. Then open the settings by holding the icon in the feed. Note that the DEB does not include branding or icons.
-
-**The tweak is `bhtwitter.dylib` in the package.**
-That is expected. NeoFreeBird is built on BHTwitter and some internal file names keep the old name.
-
-| | | | |
-|:-------------------------:|:-------------------------:|:-------------------------:|:-------------------------:|
-|<img width="1604" alt="Screenshot 1" src="resources/main/1.png">|<img width="1604" alt="Screenshot 2" src="resources/main/2.png">|<img width="1604" alt="Screenshot 3" src="resources/main/3.png">|<img width="1604" alt="Screenshot 4" src="resources/main/4.png">|
-
-# Preview
-
-| | | |
-|:-------------------------:|:-------------------------:|:-------------------------:|
-|<img width="1604" alt="Screenshot 1" src="resources/timeline/timeline1.png">|<img width="1604" alt="Screenshot 2" src="resources/timeline/timeline2.png">|<img width="1604" alt="Screenshot 3" src="resources/timeline/timeline3.png">|
-|<img width="1604" alt="Screenshot 4" src="resources/timeline/timeline4.png">|<img width="1604" alt="Screenshot 5" src="resources/timeline/timeline5.png">|<img width="1604" alt="Screenshot 6" src="resources/timeline/timeline6.png">|
-
-# Features
-| | | |
-|:-------------------------:|:-------------------------:|:-------------------------:|
-|<img width="1604" alt="Screenshot 1" src="resources/settings/settings1.png">|<img width="1604" alt="Screenshot 2" src="resources/settings/settings2.png">|<img width="1604" alt="Screenshot 3" src="resources/settings/settings3.png">|
-|<img width="1604" alt="Screenshot 4" src="resources/settings/settings4.png">|<img width="1604" alt="Screenshot 5" src="resources/settings/settings5.png">|<img width="1604" alt="Screenshot 6" src="resources/settings/settings6.png">|
-|<img width="1604" alt="Screenshot 7" src="resources/settings/settings7.png">|<img width="1604" alt="Screenshot 8" src="resources/settings/settings8.png">|<img width="1604" alt="Screenshot 9" src="resources/settings/settings9.png">|
-|<img width="1604" alt="Screenshot 10" src="resources/settings/settings10.png">|<img width="1604" alt="Screenshot 11" src="resources/settings/settings11.png">|<img width="1604" alt="Screenshot 12" src="resources/settings/settings12.png">|
-|<img width="1604" alt="Screenshot 13" src="resources/settings/settings13.png">|<img width="1604" alt="Screenshot 14" src="resources/settings/settings14.png">|<img width="1604" alt="Screenshot 15" src="resources/settings/settings15.png">| 
-|<img width="1604" alt="Screenshot 16" src="resources/settings/settings16.png">|<img width="1604" alt="Screenshot 17" src="resources/settings/settings17.png">|<img width="1604" alt="Screenshot 18" src="resources/settings/settings18.png">| 
-|<img width="1604" alt="Screenshot 19" src="resources/settings/settings19.png">|<img width="1604" alt="Screenshot 20" src="resources/settings/settings20.png">|<img width="1604" alt="Screenshot 21" src="resources/settings/settings21.png">| 
-
-# Downloading
-Go to the [Releases](https://github.com/NeoFreeBird/app/releases) page to download the latest version of NeoFreeBird. You can also build it yourself by following the instructions below.
-
-# Supporting the Project
-
-I welcome all help on NeoFreeBird! Translations, bug fixes, and new features are all welcome. If you do see any issues with the app, feel free to open an issue and follow the templates provided. I also have a Ko-Fi linked in the repo if you wish to support me directly, but by no means is it required! NeoFreeBird will always be open-source and free to use.
-
-# Compiling NeoFreeBird
-
-## Using your computer
-
-1. Install [Theos](https://github.com/theos/theos).
-
-> Note for Linux users: the current toolchain that ships with Theos is too outdated to build successfully ("Undefined symbols for architecture arm64"). Download the latest toolchain for your distro from [here](https://github.com/L1ghtmann/swift-toolchain-linux/releases/latest) and replace `$THEOS/toolchain/linux` with its contents.
-
-> Theos does not include the iOS 26.5 SDK that this project builds with. Download it into `$THEOS/sdks`:
->
-> ```bash
-> git clone -n --depth=1 --filter=tree:0 https://github.com/xybp888/iOS-SDKs
-> git -C iOS-SDKs sparse-checkout set --no-cone iPhoneOS26.5.sdk
-> git -C iOS-SDKs checkout
-> mv iOS-SDKs/iPhoneOS26.5.sdk "$THEOS/sdks/"
-> rm -rf iOS-SDKs
-> ```
-
-2. Install [cyan](https://github.com/asdfzxcvbn/pyzule-rw) if you want sideload or TrollStore builds.
-3. Clone the NeoFreeBird repository:
-
-```bash
-git clone --recursive https://github.com/NeoFreeBird/app
-cd app
+```sh
+xcodebuild -project NeoFreeBird.xcodeproj -scheme NeoFreeBird \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -parallel-testing-enabled NO test
+./test.sh
 ```
 
-4. Make the build script executable:
+The native tests cover shared defaults and terminology, preset validation, account-scoped tabs, filters, conversations, undo, privacy, OAuth callbacks, response decoding, request construction and common gestures. The upstream script separately checks localizations and the original regression suites on macOS.
 
-```bash
-chmod +x ./build.sh
-```
+## Credits
 
-5. Run the script with your preferred option:
-
-```bash
-./build.sh [OPTIONS]
-```
-
-Available options:
-```
---sideloaded: for sideloading.
---trollstore: for TrollStore users.
---rootless: for rootless jailbreaks.
---rootfull: for rootful jailbreaks.
---help: for help
-```
-
-## Using GitHub Actions
-
-1. Fork this repository.
-2. Open the "Actions" tab and enable workflows.
-3. Choose "Release".
-4. Click "Run workflow" and provide:
-   - A decrypted IPA URL for sideloaded/TrollStore builds.
-   - Any value for rootful/rootless builds.
-5. Check the "Releases" tab once the build completes.
-
-# Examples
-
-## Build for Sideloading
-
-1. Get a decrypted IPA for Twitter/X.
-2. Rename it to `com.atebits.Tweetie2.ipa` and move it to the `packages` folder.
-
-```bash
-./build.sh --sideloaded
-```
-
-Result: `NeoFreeBird-sideloaded.ipa` inside `packages`.
-
-## Build for TrollStore
-
-Follow the same steps as sideloading, then run:
-
-```bash
-./build.sh --trollstore
-```
-
-Result: `NeoFreeBird-trollstore.tipa` inside `packages`.
-
-## Build for Rootless Jailbreaks
-
-Just run:
-
-```bash
-./build.sh --rootless
-```
-
-Result: a rootless `.deb` (`iphoneos-arm64`) inside `packages`.
-
-## Build for Rootful Jailbreaks
-
-Just run:
-
-```bash
-./build.sh --rootfull
-```
-
-Result: a rootful `.deb` (`iphoneos-arm`) inside `packages`.
-
-# Rebranding
-
-`rebrand.sh` applies name and icon branding to an IPA. This can be done before or after patching with the tweak.
-
-Resource packs work on both macOS and Linux via [scar](https://github.com/theacrat/scar), which rebuilds the app's asset catalogs, and [resvg](https://github.com/linebender/resvg), which rasterizes a pack's `svgs/` glyphs into them. Both are downloaded automatically if they aren't in `PATH` (or set `NFB_SCAR` / `NFB_RESVG` to a binary). The Pillow package they need is installed automatically into a cached venv on first use. There is a GitHub Actions workflow if you'd rather not run it locally.
-
-
-```bash
-./rebrand.sh [-t | --twitter-branding] [--resource-pack ZIP] [-o OUTPUT] IPA
-```
-
-At least one branding option is required:
-```
--t, --twitter-branding: sets the app's display name to Twitter.
---resource-pack ZIP: applies a theme pack ZIP.
-```
-
-By default the IPA is rebranded in place. Pass `-o`/`--output` to write a rebranded copy instead:
-
-```bash
-./rebrand.sh -t --resource-pack theme.zip -o packages/Twitter-rebranded.ipa packages/NeoFreeBird-sideloaded.ipa
-```
+This is an independent fork of NeoFreeBird and BHTwitter. See [LICENSE](LICENSE) and [upstream contribution guidance](docs/CONTRIBUTING.md). No upstream pull request is implied.

@@ -6,8 +6,15 @@
 //
 
 #import "Core/BHTSettings.h"
-#import "Core/BHTBundle.h"
+#if NFB_NATIVE
+// The standalone bird build has no Twitter host or LiveContainer runtime.
+static BOOL TwitterBranding(void) { return YES; }
+static BOOL UseInAppWebView(void) { return YES; }
+#else
 #import "Core/BHTManager.h"
+static BOOL TwitterBranding(void) { return [BHTManager isTwitterBranded]; }
+static BOOL UseInAppWebView(void) { return ![BHTManager isLiveContainer]; }
+#endif
 
 static NSDictionary<NSString*, NSDictionary*>* BHTSettingsPages(void) {
     static NSDictionary<NSString*, NSDictionary*>* pages;
@@ -454,22 +461,22 @@ static NSDictionary<NSString*, NSDictionary*>* BHTSettingsPages(void) {
                 @"settings": @[
                     @{
                         @"key": @"restore_twitter_names",
-                        @"default": @([BHTManager isTwitterBranded]),
+                        @"default": @(TwitterBranding()),
                         @"type": @"toggle"
                     },
                     @{
                         @"key": @"refresh_pill_label",
-                        @"default": @([BHTManager isTwitterBranded]),
+                        @"default": @(TwitterBranding()),
                         @"type": @"toggle"
                     },
                     @{
                         @"key": @"color_twitter_icon_in_top_bar",
-                        @"default": @([BHTManager isTwitterBranded]),
+                        @"default": @(TwitterBranding()),
                         @"type": @"toggle"
                     },
                     @{
                         @"key": @"blue_launch_screen",
-                        @"default": @([BHTManager isTwitterBranded]),
+                        @"default": @(TwitterBranding()),
                         @"type": @"toggle"
                     }
                 ]
@@ -537,7 +544,7 @@ static NSDictionary<NSString*, NSDictionary*>* BHTSettingsPages(void) {
                     // LiveContainer, so default it off there rather than
                     // forcing the switch on for every guest install.
                     @{@"key": @"new_inapp_webview",
-                      @"default": @(![BHTManager isLiveContainer])},
+                      @"default": @(UseInAppWebView())},
                     @{@"key": @"block_link_tracking",
                       @"default": @YES},
                     @{@"key": @"strip_tracking_params",
