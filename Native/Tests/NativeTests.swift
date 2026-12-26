@@ -10,6 +10,128 @@ final class NativeTests: XCTestCase {
         return Store(prefs: Preferences(defaults: defaults), isolated: true)
     }
 
+    func testRenderedReaderFiltersVideoAndIsolatesSampleData() async throws {
+        let setup = WKWebViewConfiguration()
+        setup.websiteDataStore = .nonPersistent()
+        let view = WKWebView(frame: .init(x: 0, y: 0, width: 390, height: 820), configuration: setup)
+        let page = """
+            <main>
+            <div role="tab" aria-selected="true">Following</div>
+            <article data-testid="tweet">
+              <div data-testid="User-Name"><a href="https://x.com/jane">Jane Doe</a></div>
+              <a href="https://x.com/jane/status/42"><time datetime="2026-10-15T10:21:00.000Z">Today</time></a>
+              <div data-testid="tweetText">Morning <span>walk</span><img alt="🌅"></div>
+              <div data-testid="tweetPhoto"><img loading="lazy" src="https://pbs.twimg.com/media/example.jpg" alt="Sunrise"></div>
+              <button data-testid="unlike" aria-label="1,397 Likes. Liked">1.3K</button>
+            </article>
+            <article><a href="https://x.com/test/status/43">Link</a><div data-testid="tweetText">Video</div><video></video></article>
+            <article><a href="https://x.com/test/status/44">Link</a><div data-testid="tweetText">Player</div><div data-testid="videoPlayer"></div></article>
+            <article><a href="https://x.com/test/status/45">Link</a><div data-testid="tweetText">Preview</div><img loading="lazy" src="https://pbs.twimg.com/ext_tw_video_thumb/test.jpg"></article>
+            <article><a href="https://x.com/test/status/46">Link</a><div data-testid="tweetText">Text only</div></article>
+            </main>
+            """
+        view.loadHTMLString(
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'\">" + page, baseURL: nil)
+        for _ in 0..<60 {
+            try await Task.sleep(for: .milliseconds(100))
+            if !view.isLoading { break }
+        }
+        let snapshot = try await RenderedPage.snapshot(view)
+        XCTAssertEqual(snapshot.rows.map(\.id), ["42", "46"])
+        XCTAssertEqual(snapshot.videoIDs, ["43", "44", "45"])
+        let row = try XCTUnwrap(snapshot.rows.first)
+        XCTAssertEqual(row.value, "Morning walk🌅")
+        XCTAssertEqual(row.post().author.name, "Jane Doe")
+        XCTAssertEqual(row.post().metrics.likeCount, 1397)
+        XCTAssertEqual(row.post().attachments.first?.alt, "Sunrise")
+        XCTAssertNil(RenderedPost.image("https://other.org/media/picture.jpg"))
+        XCTAssertNil(RenderedPost.image("https://pbs.twimg.com/ext_tw_video_thumb/test.jpg"))
+        let browser = TwitterBrowser(resume: true, isolated: true)
+        let reader = TimelineReader(browser)
+        let store = Store(prefs: fresh().prefs, isolated: true, reader: reader)
+        XCTAssertTrue(store.library.posts.isEmpty)
+        XCTAssertFalse(store.sample)
+        reader.apply(snapshot, feed: .home, to: store, append: false)
+        reader.apply(snapshot, feed: .home, to: store, append: true)
+        XCTAssertEqual(store.library.home, ["42", "46"])
+        XCTAssertEqual(store.readerTitle, "Following")
+        XCTAssertTrue(store.readerLikes.contains("42"))
+        XCTAssertEqual(store.visible(.home).count, 2)
+        XCTAssertNil(TimelineReader.address(.profile("../logout"), library: store.library))
+        XCTAssertEqual(TimelineReader.address(.replies("42"), library: store.library)?.path, "/jane/status/42")
+    }
+
+    func testReaderRejectsUnexpectedRedirectsAndHandlesOnlyVideoBatches() throws {
+        let browser = TwitterBrowser(resume: true, isolated: true)
+        let reader = TimelineReader(browser)
+        let store = Store(prefs: fresh().prefs, isolated: true, reader: reader)
+        let search = Feed.search("a & b #c")
+        let url = try XCTUnwrap(TimelineReader.address(search, library: store.library))
+        XCTAssertTrue(TimelineReader.matches(url, feed: search, requested: url))
+        XCTAssertFalse(TimelineReader.matches(TwitterSite.login, feed: search, requested: url))
+        XCTAssertFalse(
+            TimelineReader.matches(
+                TwitterSite.home, feed: .saved, requested: TwitterSite.Shortcut.bookmarks.destination))
+        let videos = RenderedPage(
+            rows: [], videoIDs: ["1", "2"], empty: false, viewer: nil, selectedTab: nil, offset: 0, end: true)
+        reader.apply(videos, feed: .home, to: store, append: false)
+        XCTAssertTrue(store.visible(.home).isEmpty)
+        XCTAssertNotNil(store.more[.home])
+        reader.apply(videos, feed: .home, to: store, append: true)
+        XCTAssertNil(store.more[.home])
+        XCTAssertTrue(store.library.posts.isEmpty)
+    }
+
+    func testThreadWaitsForRepliesAndBookmarkIsIdempotent() async throws {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let page = WKWebView(frame: .init(x: 0, y: 0, width: 375, height: 820), configuration: config)
+        let html = """
+            <article><a href="https://x.com/test/status/41"><time>Now</time></a>
+            <div data-testid="tweetText">Parent</div></article>
+            <article><a href="https://x.com/test/status/42"><time>Now</time></a>
+            <div data-testid="tweetText">Original</div>
+            <button data-testid="bookmark" onclick="this.dataset.testid='removeBookmark'; this.textContent+='!'">Save</button>
+            </article>
+            """
+        page.loadHTMLString(html, baseURL: nil)
+        for _ in 0..<45 {
+            try await Task.sleep(for: .milliseconds(100))
+            if !page.isLoading { break }
+        }
+        let first = try await RenderedPage.snapshot(page)
+        let feed = Feed.replies("42")
+        XCTAssertFalse(first.rows.contains { TimelineReader.isCandidate($0.id, feed: feed) })
+        let browser = TwitterBrowser(resume: false, isolated: true)
+        let reader = TimelineReader(browser)
+        let store = Store(prefs: fresh().prefs, isolated: true, reader: reader)
+        reader.apply(first, feed: .home, to: store, append: false)
+        _ = try await page.evaluateJavaScript(
+            """
+            document.body.insertAdjacentHTML('beforeend','<article><a href="https://x.com/other/status/43"><time>Now</time></a><div data-testid="tweetText">New reply</div></article>')
+            """)
+        let next = try await RenderedPage.snapshot(page)
+        reader.apply(next, feed: feed, to: store, append: false)
+        XCTAssertEqual(store.visible(feed).map(\.id), ["43"])
+        let request = try XCTUnwrap(TimelineReader.address(.saved, library: store.library))
+        XCTAssertTrue(
+            TimelineReader.matches(
+                URL(string: "https://x.com/i/history/bookmarks")!, feed: .saved, requested: request))
+        XCTAssertFalse(
+            TimelineReader.matches(URL(string: "https://x.com/i/history/likes")!, feed: .saved, requested: request)
+        )
+        let absent = try await RenderedPage.bookmark(page, id: "43", save: true, perform: true)
+        XCTAssertEqual(absent, "unavailable")
+        let sent = try await RenderedPage.bookmark(page, id: "42", save: true, perform: true)
+        XCTAssertEqual(sent, "sent")
+        let verified = try await RenderedPage.bookmark(page, id: "42", save: true, perform: false)
+        XCTAssertEqual(verified, "confirmed")
+        let again = try await RenderedPage.bookmark(page, id: "42", save: true, perform: true)
+        XCTAssertEqual(again, "confirmed")
+        let title = try await page.evaluateJavaScript("document.querySelector('button').textContent")
+        XCTAssertEqual(title as? String, "Save!")
+    }
+
     func testWebsitePolicy() {
         XCTAssertTrue(TwitterSite.allows(TwitterSite.login))
         XCTAssertTrue(TwitterSite.allows(TwitterSite.home))

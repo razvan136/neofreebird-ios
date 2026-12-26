@@ -39,8 +39,12 @@ struct SettingsView: View {
                             Avatar(person: store.library.me, size: 54)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(store.sample ? "Sample Account" : store.library.me.name).font(.headline)
-                                Text(store.sample ? "Sign In to Twitter" : store.library.me.handle)
-                                    .font(.subheadline).foregroundStyle(.secondary)
+                                Text(
+                                    store.sample
+                                        ? "Sign In to Twitter"
+                                        : (store.reader == nil ? store.library.me.handle : "Native Reader")
+                                )
+                                .font(.subheadline).foregroundStyle(.secondary)
                             }
                         }.padding(.vertical, 4)
                     }
@@ -314,7 +318,21 @@ private struct AccountSettings: View {
     @State private var signOut = false
     var body: some View {
         Form {
-            if store.sample {
+            if let reader = store.reader {
+                Section {
+                    Button("Open X", systemImage: "safari") {
+                        store.settings = false
+                        reader.open(TwitterSite.home)
+                    }
+                    Button("Sign Out on This Device", role: .destructive) { signOut = true }
+                } header: {
+                    Text("Native Reader")
+                } footer: {
+                    Text(
+                        "Text and photo posts come from x.com. Videos are skipped. Open X to compose, react, or manage your account."
+                    )
+                }
+            } else if store.sample {
                 Section {
                     Button("Sign In to Twitter", systemImage: "person.crop.circle") {
                         store.show(.twitter)
@@ -358,7 +376,12 @@ private struct AccountSettings: View {
         .interactiveDismissDisabled(busy)
         .confirmationDialog("Sign out of X?", isPresented: $signOut, titleVisibility: .visible) {
             Button("Sign Out", role: .destructive) {
-                do { try store.switchAccount(nil) } catch { store.report(error) }
+                if let browser = store.reader?.browser {
+                    store.settings = false
+                    Task { await browser.signOutFromReader() }
+                } else {
+                    do { try store.switchAccount(nil) } catch { store.report(error) }
+                }
             }
         }
     }

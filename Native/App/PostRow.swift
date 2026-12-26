@@ -1,4 +1,3 @@
-import SafariServices
 import SwiftUI
 
 struct Avatar: View {
@@ -81,7 +80,7 @@ struct PostText: View {
                     return .handled
                 }
             )
-            .sheet(item: $browser) { Safari(url: $0.url).ignoresSafeArea() }
+            .sheet(item: $browser) { LinkBrowser(url: $0.url) }
     }
 
     private var attributed: AttributedString {
@@ -103,12 +102,6 @@ private struct WebPage: Identifiable {
     let url: URL
     var id: URL { url }
 }
-private struct Safari: UIViewControllerRepresentable {
-    let url: URL
-    func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
-    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
-}
-
 struct Quote: View {
     let post: Post
     var fullText = false
@@ -128,6 +121,7 @@ struct Quote: View {
 struct PostRow: View {
     let post: Post
     var expanded = false
+    var card = false
     @Environment(Store.self) private var store
     @Environment(Preferences.self) private var prefs
     @Environment(Navigator.self) private var navigate
@@ -138,16 +132,23 @@ struct PostRow: View {
     @State private var export: ImageExport?
     @ScaledMetric(relativeTo: .body) private var avatarSize: CGFloat = 44
 
-    private var liked: Bool { store.library.liked.contains(post.id) }
-    private var bookmarked: Bool { store.library.saved.contains(post.id) }
+    private var liked: Bool {
+        store.reader == nil ? store.library.liked.contains(post.id) : store.readerLikes.contains(post.id)
+    }
+    private var bookmarked: Bool {
+        store.reader == nil ? store.library.saved.contains(post.id) : store.readerBookmarks.contains(post.id)
+    }
     private var reposted: Bool { store.library.reposted.contains(post.id) }
     private var url: URL { post.link(host: prefs.domain) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             if let name = post.repostedBy {
-                Label(name + " " + prefs.term("reposted"), systemImage: "arrow.2.squarepath")
-                    .font(.footnote.weight(.medium)).foregroundStyle(.secondary)
+                Label(
+                    store.reader == nil ? name + " " + prefs.term("reposted") : name,
+                    systemImage: "arrow.2.squarepath"
+                )
+                .font(.footnote.weight(.medium)).foregroundStyle(.secondary)
             }
             HStack(spacing: 10) {
                 avatar
@@ -176,7 +177,21 @@ struct PostRow: View {
             actions
         }
         .buttonStyle(.plain)
-        .listRowInsets(.init(top: 16, leading: 18, bottom: 4, trailing: 18))
+        .listRowInsets(
+            .init(top: card ? 21 : 16, leading: card ? 25 : 18, bottom: card ? 12 : 4, trailing: card ? 25 : 18)
+        )
+        .listRowSeparator(card ? .hidden : .automatic)
+        .listRowBackground(
+            Group {
+                if card {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(Color(.secondarySystemGroupedBackground))
+                        .overlay { RoundedRectangle(cornerRadius: 28).strokeBorder(.primary.opacity(0.055)) }
+                        .shadow(color: Color.black.opacity(0.045), radius: 4, y: 2)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                }
+            }
+        )
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .confirmationDialog(prefs.term("Like this post?"), isPresented: $confirmLike, titleVisibility: .visible) {
             Button("Like") { react(.like) }
@@ -200,6 +215,7 @@ struct PostRow: View {
             navigate(.profile(post.author))
         } label: {
             Avatar(person: post.author, size: min(avatarSize, 56))
+                .shadow(color: .black.opacity(0.13), radius: 2, y: 1)
         }.accessibilityLabel("View \(post.author.name)’s profile").disabled(post.author.id.isEmpty)
     }
 
@@ -216,7 +232,8 @@ struct PostRow: View {
                 navigate(.profile(post.author))
             } label: {
                 VStack(alignment: .leading, spacing: 1) {
-                    Byline(person: post.author).layoutPriority(1)
+                    Byline(person: post.author, font: .system(.headline, design: .rounded, weight: .bold))
+                        .layoutPriority(1)
                     Text(post.author.handle).font(.subheadline).foregroundStyle(.secondary)
                     if type.isAccessibilitySize && !expanded { time }
                 }
@@ -224,6 +241,9 @@ struct PostRow: View {
             Spacer(minLength: 0)
             if !expanded && !type.isAccessibilitySize { time.fixedSize() }
             Menu {
+                if let reader = store.reader {
+                    Button("Open on X", systemImage: "safari") { reader.open(post.link(host: "x.com")) }
+                }
                 if !expanded {
                     Button("View Conversation", systemImage: "bubble.left.and.bubble.right") { open() }
                 }
@@ -241,7 +261,7 @@ struct PostRow: View {
                         if let image = renderer.uiImage { export = ImageExport(image: image) }
                     }
                 }
-                if post.author.id == store.library.me.id {
+                if store.reader == nil && post.author.id == store.library.me.id {
                     Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                 } else if !post.author.id.isEmpty {
                     Button("Mute \(post.author.handle) on Home", systemImage: "speaker.slash") {
@@ -298,9 +318,12 @@ struct PostRow: View {
             ? n.formatted() : n.formatted(.number.notation(.compactName))
     }
 
-    private func glyph(_ symbol: String, _ n: Int? = nil) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: symbol).font(.body.weight(.medium))
+    private func glyph(_ symbol: String, _ color: Color, _ n: Int? = nil, active: Bool = false) -> some View {
+        HStack(spacing: 6) {
+            LensIcon(symbol: symbol, color: color, size: 30)
+                .overlay {
+                    if active { Circle().stroke(color.opacity(0.7), lineWidth: 1.6).padding(-2.5) }
+                }
             if let n, n > 0, !type.isAccessibilitySize {
                 Text(count(n)).font(.system(.footnote, design: .rounded, weight: .semibold))
                     .contentTransition(.numericText()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
@@ -311,11 +334,13 @@ struct PostRow: View {
     private var actions: some View {
         HStack(spacing: 0) {
             Button {
-                store.compose(Draft(reply: post.id))
+                if store.reader != nil && !expanded { open() } else { store.compose(Draft(reply: post.id)) }
             } label: {
-                glyph("bubble.left", post.metrics.replyCount)
+                glyph("bubble.left", .blue, post.metrics.replyCount)
             }
-            .accessibilityLabel("Reply").accessibilityValue(String(post.metrics.replyCount ?? 0))
+            .accessibilityLabel(store.reader == nil ? "Reply" : (expanded ? "Reply on X" : "Read Replies"))
+            .accessibilityValue(
+                String(post.metrics.replyCount ?? 0))
             Spacer(minLength: 0)
             Menu {
                 Button(prefs.term(reposted ? "Undo Repost" : "Repost"), systemImage: "arrow.2.squarepath") {
@@ -323,30 +348,36 @@ struct PostRow: View {
                 }
                 Button("Quote", systemImage: "quote.bubble") { store.compose(Draft(quote: post.id)) }
             } label: {
-                glyph("arrow.2.squarepath", post.metrics.retweetCount).foregroundStyle(
+                glyph("arrow.2.squarepath", .green, post.metrics.retweetCount, active: reposted).foregroundStyle(
                     reposted ? .green : Color.secondary)
             }.accessibilityLabel(prefs.term("Repost")).accessibilityValue(String(post.metrics.retweetCount ?? 0))
             Spacer(minLength: 0)
             Button(action: like) {
-                glyph(liked ? "heart.fill" : "heart", post.metrics.likeCount)
+                glyph(liked ? "heart.fill" : "heart", .pink, post.metrics.likeCount, active: liked)
                     .foregroundStyle(liked ? .pink : Color.secondary).symbolEffect(.bounce, value: liked)
-            }.accessibilityLabel(liked ? "Unlike" : "Like").accessibilityValue(String(post.metrics.likeCount ?? 0))
+            }.accessibilityLabel(store.reader == nil ? (liked ? "Unlike" : "Like") : "Open on X to like")
+                .accessibilityValue(String(post.metrics.likeCount ?? 0))
             if !prefs.enabled("hide_bookmark_button") {
                 Spacer(minLength: 0)
                 Button {
                     react(.bookmark)
                 } label: {
-                    glyph(bookmarked ? "bookmark.fill" : "bookmark").foregroundStyle(
-                        bookmarked ? prefs.accent : Color.secondary
-                    )
-                    .symbolEffect(.bounce, value: bookmarked)
+                    if store.changing.contains(Reaction.bookmark.rawValue + post.id) {
+                        ProgressView().frame(width: 44, height: 44)
+                    } else {
+                        glyph(bookmarked ? "bookmark.fill" : "bookmark", .orange, active: bookmarked)
+                            .foregroundStyle(
+                                bookmarked ? prefs.accent : Color.secondary
+                            )
+                            .symbolEffect(.bounce, value: bookmarked)
+                    }
                 }.accessibilityLabel(bookmarked ? "Remove Bookmark" : "Bookmark")
             }
             Spacer(minLength: 0)
             if store.sample {
-                ShareLink(item: post.author.handle + " · " + post.text) { glyph("square.and.arrow.up") }
+                ShareLink(item: post.author.handle + " · " + post.text) { glyph("square.and.arrow.up", .indigo) }
             } else {
-                ShareLink(item: url) { glyph("square.and.arrow.up") }
+                ShareLink(item: url) { glyph("square.and.arrow.up", .indigo) }
             }
         }
         .padding(.horizontal, -6)

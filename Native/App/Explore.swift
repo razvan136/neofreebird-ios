@@ -63,7 +63,13 @@ struct Profile: View {
                         .shadow(color: .black.opacity(0.09), radius: 5, y: 2)
                     if !type.isAccessibilitySize { Spacer() }
                     HStack {
-                        if isMe {
+                        if let reader = store.reader {
+                            Button("Open Profile") {
+                                if let url = TimelineReader.address(.profile(person.id), library: store.library) {
+                                    reader.open(url)
+                                }
+                            }.buttonStyle(.glassProminent)
+                        } else if isMe {
                             Button("Compose") { store.compose() }
                                 .buttonStyle(.glassProminent)
                         } else {

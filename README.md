@@ -4,11 +4,11 @@ A standalone SwiftUI client built from [NeoFreeBird/app](https://github.com/NeoF
 
 | Mode | Where the timeline runs | What you need |
 | --- | --- | --- |
-| Sign In to Twitter | x.com in an embedded WebKit browser with native navigation and shortcuts | Your existing Twitter account |
+| Sign In to Twitter | SwiftUI reader for text and photos rendered by x.com | Your existing Twitter account |
 | Try Sample Account | SwiftUI with fictional local data | Nothing |
 | Sign In to Native Timeline | SwiftUI with live X API data | An authorized X developer app configured by the builder or in account settings |
 
-The Following screenshots below show the native sample timeline.
+These screenshots use the sample account to show the same SwiftUI post cards without exposing anyone’s timeline.
 
 <p>
   <img src="docs/ios/welcome.png" alt="Sign in to Twitter or use the offline sample account" width="254">
@@ -20,7 +20,7 @@ The Following screenshots below show the native sample timeline.
 
 1. Open [NeoFreeBird.xcodeproj](NeoFreeBird.xcodeproj) in Xcode 27 or later. Select the **NeoFreeBird** scheme and an iOS 27 simulator.
 2. Press **⌘R**. Choose **Sign In to Twitter** to use your account or **Try Sample Account** for the offline SwiftUI demo. Its fictional posts, messages and reactions stay on the device. The portraits and bridge photo are generated sample assets.
-3. In the native timeline, tap a post to read the thread, swipe to reply or bookmark, or tap a photo for the full-screen viewer. Tap the profile picture for your profile. Tap or hold the bird to open Settings. The filter menu also includes Settings.
+3. Tap a post to read the thread or tap a photo for the full-screen viewer. Tap or hold the bird to open Settings. The filter menu also includes Settings.
 
 For a physical device, select your development team under **Signing & Capabilities** and use an available bundle identifier. The checked-in project needs no package downloads. If you change the target structure, update [project.yml](project.yml) and regenerate with `xcodegen generate`.
 
@@ -28,13 +28,17 @@ For a physical device, select your development team under **Signing & Capabiliti
 
 Choose **Sign In to Twitter** on the welcome screen. If you’re in the sample timeline, tap the bird and choose **Sample Account → Sign In to Twitter**. Use your email or username on X’s own sign-in page. Third-party identity providers can require a different browser.
 
-This mode runs the [Twitter website](https://x.com) in an embedded WebKit browser with native navigation controls. It needs no API key, client ID or developer account. WebKit remembers the session in a dedicated website data store on this device. The app returns to the site on relaunch. X may ask you to authenticate again.
+WebKit signs you in to [x.com](https://x.com) and keeps the session in the app’s dedicated website data store. When the Home page has readable posts, NeoFreeBird switches to SwiftUI. The reader needs no API key or client ID. It reads the rendered post cards in an isolated WebKit script context. It does not read passwords, cookies, session tokens or private messages.
 
-- Tap the bird beside **x.com** for native shortcuts to Home, Search, Mentions, Messages, Bookmarks and Compose. Each opens the corresponding page on X.
-- Use the top-left **Back** button to return to the previous page. Swipe navigation is disabled to avoid a touch-handling crash on iPhone. Tap **•••** to reload, return to Welcome or switch to the sample account. Switching away keeps your session.
-- If a page fails to load, try **Open Home** to resume your session. **Use Safari** opens a separate browser session that may require another sign-in.
-- Choose **••• → Sign Out on This Device** to clear the embedded browser’s local website data for all Twitter accounts. This does not revoke sessions elsewhere.
-- The website handles authentication and displays the live timeline. Web credentials are never transferred into the SwiftUI timeline. Native timeline filters, Undo and other post controls only apply to the SwiftUI client.
+- **Home** uses the timeline X has selected. The app reads text, public handles, timestamps, photos and visible counts. It skips cards with detected video players, GIF players and video thumbnails. The site may still load media while laying out its pages.
+- Pull down to refresh. Scrolling near the end requests another screen of posts. You can also tap **Load More**. The reader keeps its post list in memory. WebKit manages its own caches.
+- Search, profiles, mentions, bookmarks and threads use the corresponding web pages as sources. X can change its markup or require an extra login. Some details, long posts, quotes, polls, reply context and counts may be incomplete. **Open X** shows the original page.
+- Tap the blue reply bubble to read a native conversation. X can display older context, related posts and nested replies together. The reader uses the visible cards and their post IDs to omit the original and older posts, so the exact reply tree can differ.
+- The orange bookmark button uses the matching X page control once per tap. The reader checks whether the control changed state before updating the saved indicator. If X can’t confirm the change, refresh Bookmarks to check.
+- Composing, liking, reposting, following and messaging still open X for the actual action. Tap Back to return to your native feed. Pull down to refresh its counts. The sample account and optional API client have separate native controls.
+- External links open with the same sky header and page controls in a separate, temporary WebKit session. The address at the top shows the current site. Choose **Open in Browser** from the menu to switch to your default browser.
+- On the website, tap the bird beside **x.com** to open shortcuts. Choose **••• → Native Timeline** to retry the reader. The browser uses a Back button because swipe navigation caused a touch-handling crash on iPhone.
+- To sign out, tap the bird in the reader, open the account row and choose **Sign Out on This Device**. You can also use the **•••** menu on the website. This clears the app’s local website data for all Twitter accounts. Other browsers keep their own sessions.
 
 <p>
   <img src="docs/ios/shortcuts.png" alt="Native shortcuts over the x.com sign-in page" width="254">
@@ -43,14 +47,14 @@ This mode runs the [Twitter website](https://x.com) in an embedded WebKit browse
 
 ## Optional native API connection
 
-The SwiftUI client uses the [X API](https://docs.x.com/x-api/posts/timelines/introduction). Endpoint availability and usage charges depend on the developer account. No shared API credentials are included.
+The optional API client uses the [X API](https://docs.x.com/x-api/posts/timelines/introduction). Endpoint availability and usage charges depend on the developer account. No shared API credentials are included.
 
 1. In the [X Developer Console](https://console.x.com), configure a Native App with [OAuth 2.0 authorization code and PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code). Register the exact callback URL `neofreebird://oauth/callback`. The requested scopes are listed in [SignIn.swift](Native/App/SignIn.swift).
 2. Set the Xcode build setting `NFB_X_CLIENT_ID` to the public client ID for a build that offers native sign-in on the welcome screen. Alternatively, open **Settings → Sample Account → Advanced · Native X API** and enter the public client ID there. Keep client secrets out of the app and repository.
 3. Choose **Sign In to Native Timeline**. The system authentication session presents X’s consent screen. Signing in switches to a separate live account. Live posts, follows, reactions, and messages affect that account.
 4. **Settings → Account → Sign Out** removes the local session from Keychain and restores the sample account. To withdraw the authorization on X, revoke the app in X’s connected-app settings.
 
-## What carries over
+## Sample and API client features
 
 | Area | Native support |
 | --- | --- |
@@ -67,7 +71,7 @@ The interface uses native tab bars, lists, toolbars, sheets, Dynamic Type and sy
 
 ## Limits
 
-- The standalone client uses the chronological timeline and [recent search](https://docs.x.com/x-api/posts/search/introduction) for thread replies. Old or unavailable replies can be missing. People suggestions use authors already loaded. A poll opens on X for voting.
+- The API client uses the chronological timeline and [recent search](https://docs.x.com/x-api/posts/search/introduction) for thread replies. Old or unavailable replies can be missing. People suggestions use authors already loaded. A poll opens on X for voting.
 - The inbox uses up to 100 recent DM events. Encrypted XChat, attachment sending, background delivery and push notifications are outside this build. Keep the app open until a queued post sends. The composer uses a local 280-character count and the server can apply different counting rules.
 - Reaction indicators reflect actions in this session and loaded bookmark or like pages. The live feed, local mutes and recent searches are in memory. The sample account persists locally.
 - Host-specific features such as modifying X’s own navigation, ads, Grok, feature switches, custom launch assets and private video player remain in the original tweak. They have no equivalent host in the SwiftUI target.
@@ -84,7 +88,7 @@ xcodebuild -project NeoFreeBird.xcodeproj -scheme NeoFreeBird \
 ./test.sh
 ```
 
-The native tests cover shared defaults and terminology, preset validation, account-scoped tabs, filters, conversations, undo, privacy, OAuth callbacks, response decoding, request construction, browser configuration, navigation failures, shortcuts and common gestures. The upstream script separately checks localizations and the original regression suites on macOS.
+The native tests cover shared defaults and terminology, preset validation, account-scoped tabs, filters, conversations, undo, privacy, OAuth callbacks, response decoding, request construction, browser configuration, navigation failures, rendered post extraction, video exclusion, shortcuts and common gestures. The upstream script separately checks localizations and the original regression suites on macOS.
 
 ## Credits
 

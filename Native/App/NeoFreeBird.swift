@@ -36,7 +36,7 @@ struct NeoFreeBird: App {
                 } else if store.sample && store.accountScreen == .welcome {
                     Welcome()
                 } else if let browser = store.browser {
-                    TwitterWeb(browser: browser)
+                    TwitterExperience(browser: browser)
                 } else {
                     MainTabs().id(store.accountVersion)
                 }
@@ -96,7 +96,21 @@ struct MainTabs: View {
                         switch tab {
                         case .mentions: Timeline(feed: .mentions).navigationTitle("Mentions")
                         case .saved: Timeline(feed: .saved).navigationTitle("Bookmarks")
-                        case .messages: Inbox()
+                        case .messages:
+                            if let reader = store.reader {
+                                ContentUnavailableView {
+                                    Label("Messages", systemImage: "envelope")
+                                } description: {
+                                    Text("Private conversations stay on X.")
+                                } actions: {
+                                    Button("Open Messages") {
+                                        reader.open(TwitterSite.Shortcut.messages.destination)
+                                    }
+                                    .buttonStyle(.glassProminent)
+                                }
+                            } else {
+                                Inbox()
+                            }
                         }
                     }
                 }
@@ -174,14 +188,18 @@ struct Home: View {
 
     var body: some View {
         Timeline(feed: .home)
-            .navigationTitle("Following")
+            .navigationTitle(store.reader == nil ? "Following" : store.readerTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink(value: Route.profile(store.library.me)) {
-                        Avatar(person: store.library.me, size: 36)
+                    if store.reader != nil && store.library.me.username.isEmpty {
+                        Button("Account", systemImage: "person.crop.circle") { store.settings = true }
+                    } else {
+                        NavigationLink(value: Route.profile(store.library.me)) {
+                            Avatar(person: store.library.me, size: 36)
+                        }
+                        .accessibilityLabel("My Profile")
                     }
-                    .accessibilityLabel("My Profile")
                 }.sharedBackgroundVisibility(.hidden)
 
                 ToolbarItem(placement: .principal) {
@@ -196,6 +214,9 @@ struct Home: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        if let reader = store.reader {
+                            Button("Open X", systemImage: "safari") { reader.open(TwitterSite.home) }
+                        }
                         Section("Timeline") {
                             Toggle(prefs.term("Hide Reposts"), isOn: prefs.toggle("hide_retweets"))
                             Toggle(prefs.term("Hide Quote Posts"), isOn: prefs.toggle("hide_quote_tweets"))
@@ -241,18 +262,25 @@ struct Timeline: View {
                         type.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
                     layout {
-                        Text("Following").font(.system(.largeTitle, design: .rounded, weight: .bold))
-                            .tracking(-0.8).accessibilityAddTraits(.isHeader)
+                        Text(store.reader == nil ? "Following" : store.readerTitle).font(
+                            .system(.largeTitle, design: .rounded, weight: .bold)
+                        )
+                        .tracking(-0.8).accessibilityAddTraits(.isHeader)
                         if !type.isAccessibilitySize { Spacer(minLength: 0) }
-                        Button {
-                            store.settings = true
-                        } label: {
-                            HStack(spacing: 5) {
-                                Text(store.sample ? "Sample" : store.library.me.handle).lineLimit(1)
-                                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
-                            }.font(.subheadline.weight(.medium))
-                        }.buttonStyle(.glass)
-                            .accessibilityLabel(store.sample ? "Sample Account" : "Account Settings")
+                        if let reader = store.reader {
+                            Button("Open X", systemImage: "safari") { reader.open(TwitterSite.home) }
+                                .buttonStyle(.glass)
+                        } else {
+                            Button {
+                                store.settings = true
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Text(store.sample ? "Sample" : store.library.me.handle).lineLimit(1)
+                                    Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                                }.font(.subheadline.weight(.medium))
+                            }.buttonStyle(.glass)
+                                .accessibilityLabel(store.sample ? "Sample Account" : "Account Settings")
+                        }
                     }
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .listRowInsets(.init(top: 12, leading: 18, bottom: 11, trailing: 18))
@@ -262,10 +290,25 @@ struct Timeline: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(alignment: .top) { SkyHeader() }
+            .background(Color(.systemGroupedBackground))
             .contentMargins(.horizontal, margin, for: .scrollContent)
             .scrollIndicators(prefs.enabled("show_scroll_indicator") ? .visible : .hidden)
             .refreshable { await store.refresh(feed) }
-            .task(id: feed) { await store.load(feed) }
+            .task(id: feed) {
+                await store.load(feed)
+                if store.reader != nil && store.visible(feed).isEmpty && store.more[feed] != nil {
+                    await store.load(feed, append: true)
+                }
+            }
+            .onScrollPhaseChange { old, next, context in
+                // Request another viewport only after an actual scroll near the end.
+                let geometry = context.geometry
+                guard store.reader != nil, next == .idle, old == .decelerating || old == .interacting,
+                    store.more[feed] != nil, store.failures[feed] == nil, geometry.contentOffset.y > 0,
+                    geometry.visibleRect.maxY > geometry.contentSize.height - 300
+                else { return }
+                Task { await store.load(feed, append: true) }
+            }
         }
     }
 }
@@ -277,10 +320,15 @@ struct FeedRows: View {
     var body: some View {
         let posts = store.visible(feed)
         ForEach(posts) { post in
-            PostRow(post: post)
+            PostRow(post: post, card: [.home, .saved, .mentions, .likes].contains(feed))
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    let saved = store.library.saved.contains(post.id)
-                    Button(saved ? "Remove" : "Bookmark", systemImage: saved ? "bookmark.slash" : "bookmark") {
+                    let saved =
+                        store.reader == nil
+                        ? store.library.saved.contains(post.id) : store.readerBookmarks.contains(post.id)
+                    Button(
+                        saved ? "Remove" : "Bookmark",
+                        systemImage: saved ? "bookmark.slash" : "bookmark"
+                    ) {
                         Task { await store.react(.bookmark, post.id) }
                     }.tint(.blue)
                 }
@@ -299,6 +347,11 @@ struct FeedRows: View {
                     Text(error)
                 } actions: {
                     Button("Try Again") { Task { await store.load(feed, refresh: true) } }
+                    if let reader = store.reader {
+                        Button("Open X") {
+                            reader.open(TimelineReader.address(feed, library: store.library) ?? TwitterSite.home)
+                        }
+                    }
                 }
             } else if store.busy.contains(feed) {
                 ProgressView().frame(maxWidth: .infinity)
@@ -314,6 +367,6 @@ struct FeedRows: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-        }.listRowSeparator(.hidden)
+        }.listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 }

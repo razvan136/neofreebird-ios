@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		00B79D7E56EA3A3127750F2D /* icon_rounded.png in Resources */ = {isa = PBXBuildFile; fileRef = F5F00A31EB80D28FB06875F7 /* icon_rounded.png */; };
+		1643A36AF92362C9F251883D /* TimelineReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E41A5D1D9F4FB28C2632315 /* TimelineReader.swift */; };
 		2475D3106DF9316EB6F29CCB /* NeoFreeBird.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD775540228D814B9F03FC5C /* NeoFreeBird.swift */; };
 		257B0BE41D3362404EE217AA /* XClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E85D567F0C6EA2F87AD59B05 /* XClient.swift */; };
 		356F17167338B1505927839C /* TransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A1FC31F77595F3E985425D /* TransportTests.swift */; };
@@ -27,8 +28,10 @@
 		6DCB93CBD6043B600B56100B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0E49E0C8C6F3D59FF6C35AC /* Assets.xcassets */; };
 		74E9B590208D5D54B1D5140C /* Composer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD8A52B662167395E9600663 /* Composer.swift */; };
 		75E5238159A8AA9D7BFE1CEC /* BHTTerminology.m in Sources */ = {isa = PBXBuildFile; fileRef = 17ACE9724CC0E5A51C1EE4E9 /* BHTTerminology.m */; };
+		8027229BCBF350FBFE6E3800 /* RenderedPosts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54FC915BFF5811CA2BD14DA3 /* RenderedPosts.swift */; };
 		8B132A5964A1CB60CAC3E002 /* psst2.aac in Resources */ = {isa = PBXBuildFile; fileRef = 0F1D704DD5BA4F749A953E96 /* psst2.aac */; };
 		8ED1770D342BE2A5E7E13A69 /* NativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BB1099DA284E6C0760032D /* NativeTests.swift */; };
+		9155DEA5AE66669627FDDB60 /* LinkBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0492159E03EAF0DED62A8A4 /* LinkBrowser.swift */; };
 		98AC8BC77A5CC5D3173D8CBD /* PostRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC802F607BA8B59083E0314C /* PostRow.swift */; };
 		9E3D7B805D36F6179BB3A0BE /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83834A50DA5230463BF287DD /* Store.swift */; };
 		B76074C626CFC52F558A0AD7 /* XResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5724E2BFA7BE44FFF607A17A /* XResponses.swift */; };
@@ -82,6 +85,7 @@
 		48F3A8F3990D3B05757CF00D /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
 		4E1A78DBE1EF3710F92A670B /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/RenameWords.strings"; sourceTree = "<group>"; };
 		4FC10FBE7773BA468477FAB3 /* BHTSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BHTSettings.m; sourceTree = "<group>"; };
+		54FC915BFF5811CA2BD14DA3 /* RenderedPosts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderedPosts.swift; sourceTree = "<group>"; };
 		56510F363BE580DBC5224D01 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/RenameWords.strings; sourceTree = "<group>"; };
 		5724E2BFA7BE44FFF607A17A /* XResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XResponses.swift; sourceTree = "<group>"; };
 		5BAC089AFFAC7CA8ED6EB02D /* BHTLinkPrivacy.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BHTLinkPrivacy.m; sourceTree = "<group>"; };
@@ -96,6 +100,7 @@
 		83834A50DA5230463BF287DD /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		83BB1099DA284E6C0760032D /* NativeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTests.swift; sourceTree = "<group>"; };
 		8B5FA5C291FC8A85CE72CBB2 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		8E41A5D1D9F4FB28C2632315 /* TimelineReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineReader.swift; sourceTree = "<group>"; };
 		8E520FD4C761A11BBBC452C4 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/RenameWords.strings; sourceTree = "<group>"; };
 		8F0A7C0BBED20FAAB15E7FF0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
 		94E6EF30E968AAF86FC14876 /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -112,6 +117,7 @@
 		C8E88FF8415B1ACDDE256880 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C9CEC1DD1C474BD7D6F23FD4 /* zh_CN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh_CN; path = zh_CN.lproj/RenamePhrases.strings; sourceTree = "<group>"; };
 		CEF6D8BDD6BE977EB84D4193 /* NeoFreeBirdTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NeoFreeBirdTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D0492159E03EAF0DED62A8A4 /* LinkBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkBrowser.swift; sourceTree = "<group>"; };
 		D0DEB88859A89E7A87F05096 /* zh_CN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh_CN; path = zh_CN.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D37EC200679627AD8D2033EE /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D524FAD33F38858A06EF4C10 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/RenameOverrides.strings; sourceTree = "<group>"; };
@@ -202,16 +208,19 @@
 			children = (
 				FD8A52B662167395E9600663 /* Composer.swift */,
 				6441E4851DFA9A154F4569E5 /* Explore.swift */,
+				D0492159E03EAF0DED62A8A4 /* LinkBrowser.swift */,
 				B01CEBF2765C9243822889E7 /* Media.swift */,
 				48F3A8F3990D3B05757CF00D /* Model.swift */,
 				FD775540228D814B9F03FC5C /* NeoFreeBird.swift */,
 				FC802F607BA8B59083E0314C /* PostRow.swift */,
 				8B5FA5C291FC8A85CE72CBB2 /* Preferences.swift */,
+				54FC915BFF5811CA2BD14DA3 /* RenderedPosts.swift */,
 				050F978A4A1DD3509275E7FC /* SettingsView.swift */,
 				0044DFB96FE9CCAE61CC6837 /* Shared.h */,
 				38C85BFB0C5EA0848537889C /* SignIn.swift */,
 				1828E75D246525006E80E46D /* Sky.swift */,
 				83834A50DA5230463BF287DD /* Store.swift */,
+				8E41A5D1D9F4FB28C2632315 /* TimelineReader.swift */,
 				B25D2320D7A1B856825C2A70 /* TwitterWeb.swift */,
 				E85D567F0C6EA2F87AD59B05 /* XClient.swift */,
 				5724E2BFA7BE44FFF607A17A /* XResponses.swift */,
@@ -440,16 +449,19 @@
 				75E5238159A8AA9D7BFE1CEC /* BHTTerminology.m in Sources */,
 				74E9B590208D5D54B1D5140C /* Composer.swift in Sources */,
 				CBDFBE8627DF7C861E27F12C /* Explore.swift in Sources */,
+				9155DEA5AE66669627FDDB60 /* LinkBrowser.swift in Sources */,
 				C6861B22F35CA44CD933411F /* Media.swift in Sources */,
 				373AF0350A0203030CCE7789 /* Model.swift in Sources */,
 				5ADF5C0C44CEE7B81C97D0E0 /* NativeTabSelectionStore.m in Sources */,
 				2475D3106DF9316EB6F29CCB /* NeoFreeBird.swift in Sources */,
 				98AC8BC77A5CC5D3173D8CBD /* PostRow.swift in Sources */,
 				4E2E56035171860D57E7D2BF /* Preferences.swift in Sources */,
+				8027229BCBF350FBFE6E3800 /* RenderedPosts.swift in Sources */,
 				37D07D6780FEF0B6563AA0F7 /* SettingsView.swift in Sources */,
 				4E743C4E4B7C9F99718419E9 /* SignIn.swift in Sources */,
 				4CE695D1A5635C9120AE0611 /* Sky.swift in Sources */,
 				9E3D7B805D36F6179BB3A0BE /* Store.swift in Sources */,
+				1643A36AF92362C9F251883D /* TimelineReader.swift in Sources */,
 				3B217044BEAE581E843C78D1 /* TwitterWeb.swift in Sources */,
 				257B0BE41D3362404EE217AA /* XClient.swift in Sources */,
 				B76074C626CFC52F558A0AD7 /* XResponses.swift in Sources */,
@@ -596,7 +608,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -612,7 +624,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/src";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -695,7 +707,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -717,7 +729,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/src";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

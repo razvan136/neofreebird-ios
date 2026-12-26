@@ -84,6 +84,14 @@ enum BrowserFailure: Equatable {
 // page scripts or web tokens are passed to the native API client.
 @MainActor @Observable
 final class TwitterBrowser: NSObject, WKNavigationDelegate {
+    var timeline: Store?
+    private(set) var pageID = UUID()
+    var manual = false
+    var discovering = false
+    private(set) var home = false
+    private(set) var commits = 0
+    var detectHome: Bool { home && hasPage && !manual && timeline == nil && failure == nil && !clearing }
+    @ObservationIgnored private var urlObservation: NSKeyValueObservation?
     private(set) var host = "x.com"
     private(set) var loading = false
     private(set) var canGoBack = false
@@ -123,6 +131,7 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1"
         config.applicationNameForUserAgent = "NeoFreeBird/\(version) Mobile/15E148 Safari/604.1"
         config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = .all
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
         view.allowsBackForwardNavigationGestures = false
@@ -133,18 +142,67 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
                 self.canGoBack = self.view.canGoBack
             }
         }
+        urlObservation = view.observe(\.url) { [weak self] _, _ in
+            Task { @MainActor in self?.routeChanged() }
+        }
         return view
     }
 
+    private func routeChanged() {
+        guard let url = view.url, TwitterSite.allows(url) else {
+            home = false
+            return
+        }
+        let path = url.path
+        home = path == "/home" || path == "/" || path.isEmpty
+        if path.hasPrefix("/i/flow/") || path == "/login" || path == "/logout" {
+            timeline?.reader?.reset()
+            timeline = nil
+            manual = false
+        }
+    }
+
+    func openWebsite(_ url: URL) {
+        manual = true
+        load(url)
+    }
+
+    func returnToReader() {
+        if timeline != nil {
+            manual = false
+        } else {
+            home = false
+            manual = false
+            load(TwitterSite.home)
+        }
+    }
+
     func start() {
-        if view.url == nil && !view.isLoading { load(initial) }
+        if view.url == nil && !view.isLoading && !clearing {
+            view.load(
+                URLRequest(url: retryDestination, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25))
+        }
     }
 
     func load(_ url: URL) {
         guard TwitterSite.allows(url), !clearing else { return }
         retryDestination = url
         failure = nil
-        view.load(URLRequest(url: url))
+        if timeline != nil {
+            // Mount a clean page for full-document navigations. Keep the
+            // named WebKit data store and its session across pages.
+            historyObservation = nil
+            urlObservation = nil
+            view.navigationDelegate = nil
+            view.stopLoading()
+            view = makeBrowserView()
+            hasPage = false
+            home = false
+            canGoBack = false
+            pageID = UUID()
+        } else {
+            view.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25))
+        }
     }
 
     func reload() {
@@ -158,7 +216,17 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
         }
     }
 
+    weak var owner: Store?
+
+    func signOutFromReader() async {
+        await clear()
+        owner?.show(.welcome)
+    }
+
     func clear() async {
+        timeline?.reader?.reset()
+        timeline = nil
+        urlObservation = nil
         clearing = true
         view.stopLoading()
         view.navigationDelegate = nil
@@ -195,7 +263,9 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        commits += 1
         hasPage = true
+        routeChanged()
         host = webView.url?.host ?? "x.com"
     }
 
@@ -229,11 +299,11 @@ final class TwitterBrowser: NSObject, WKNavigationDelegate {
     }
 }
 
-private struct TwitterPage: UIViewControllerRepresentable {
-    let browser: TwitterBrowser
+struct BrowserPage: UIViewControllerRepresentable {
+    let view: WKWebView
+    let start: () -> Void
     func makeUIViewController(context: Context) -> UIViewController {
         let controller = UIViewController()
-        let view = browser.view
         view.translatesAutoresizingMaskIntoConstraints = false
         controller.view.addSubview(view)
         NSLayoutConstraint.activate([
@@ -242,7 +312,7 @@ private struct TwitterPage: UIViewControllerRepresentable {
             view.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor),
             view.bottomAnchor.constraint(equalTo: controller.view.bottomAnchor),
         ])
-        browser.start()
+        start()
         return controller
     }
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
@@ -265,7 +335,7 @@ struct TwitterWeb: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                TwitterPage(browser: browser)
+                BrowserPage(view: browser.view, start: browser.start).id(browser.pageID)
                     .allowsHitTesting(!browser.clearing && browser.failure == nil)
                     .accessibilityHidden(browser.clearing || browser.failure != nil)
                 if browser.clearing {
@@ -300,16 +370,20 @@ struct TwitterWeb: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(
-                        showBack ? "Back" : "Close",
-                        systemImage: showBack ? "chevron.backward" : "xmark"
-                    ) {
-                        if showBack {
-                            browser.view.goBack()
-                        } else {
-                            store.show(.welcome)
-                        }
-                    }.disabled(browser.clearing)
+                    if browser.timeline != nil {
+                        Button("Back to Timeline", systemImage: "chevron.backward") { browser.returnToReader() }
+                    } else {
+                        Button(
+                            showBack ? "Back" : "Close",
+                            systemImage: showBack ? "chevron.backward" : "xmark"
+                        ) {
+                            if showBack {
+                                browser.view.goBack()
+                            } else {
+                                store.show(.welcome)
+                            }
+                        }.disabled(browser.clearing)
+                    }
                 }
                 ToolbarItem(placement: .principal) {
                     Button {
@@ -332,6 +406,7 @@ struct TwitterWeb: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button("Native Timeline", systemImage: "list.bullet") { browser.returnToReader() }
                         Button("Home", systemImage: "house") { browser.load(TwitterSite.home) }
                         Button("Sign In", systemImage: "person.crop.circle") { browser.load(TwitterSite.login) }
                         Button("Reload", systemImage: "arrow.clockwise") { browser.reload() }
@@ -375,7 +450,13 @@ struct TwitterWeb: View {
                 .presentationDragIndicator(.visible)
                 .presentationDetents([.height(320), .large])
             }
-            .sheet(item: $browser.outsideLink) { link in OutsidePage(url: link.url).ignoresSafeArea() }
+            .sheet(item: $browser.outsideLink) { link in
+                if TwitterSite.allows(link.url) {
+                    OutsidePage(url: link.url).ignoresSafeArea()
+                } else {
+                    LinkBrowser(url: link.url)
+                }
+            }
             .alert("Use your Twitter login", isPresented: $browser.blocked) {
                 Button("OK", role: .cancel) {}
             } message: {

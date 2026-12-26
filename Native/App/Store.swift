@@ -4,7 +4,11 @@ import SwiftUI
 @Observable @MainActor
 final class Store {
     private(set) var client: XClient?
-    var sample: Bool { client == nil }
+    let reader: TimelineReader?
+    var readerTitle = "Home"
+    var readerBookmarks = Set<String>()
+    var readerLikes = Set<String>()
+    var sample: Bool { client == nil && reader == nil }
     private(set) var accountScreen: AccountScreen
     private(set) var browser: TwitterBrowser?
     private let screenDefaults: UserDefaults?
@@ -29,8 +33,16 @@ final class Store {
     private var delivery: Task<Void, Never>?
     private let file: URL?
 
-    init(prefs: Preferences = Preferences(), isolated: Bool = false) {
+    init(prefs: Preferences = Preferences(), isolated: Bool = false, reader: TimelineReader? = nil) {
         self.prefs = prefs
+        self.reader = reader
+        if reader != nil {
+            file = nil
+            screenDefaults = nil
+            accountScreen = .twitter
+            library = Library(me: Person(id: "web-account", name: "Twitter", username: ""))
+            return
+        }
         file = isolated ? nil : URL.applicationSupportDirectory.appending(path: "Sample.json")
         let saved = isolated ? nil : Session.load()
         client = saved.map { XClient(session: $0) }
@@ -145,6 +157,16 @@ final class Store {
     }
 
     func load(_ feed: Feed, refresh: Bool = false, append: Bool = false) async {
+        if let reader {
+            guard !busy.contains(feed), refresh || append || !loaded.contains(feed) else { return }
+            busy.insert(feed)
+            failures[feed] = nil
+            defer { busy.remove(feed) }
+            do { try await reader.read(feed, in: self, append: append) } catch is CancellationError {} catch {
+                failures[feed] = ReaderIssue.unavailable.localizedDescription
+            }
+            return
+        }
         guard let client, !busy.contains(feed), refresh || append || !loaded.contains(feed) else { return }
         let version = accountVersion
         busy.insert(feed)
@@ -205,6 +227,30 @@ final class Store {
     }
 
     func react(_ action: Reaction, _ id: String) async {
+        if let reader {
+            guard let post = library.posts[id] else { return }
+            guard action == .bookmark else {
+                reader.open(post.link(host: "x.com"))
+                return
+            }
+            let key = action.rawValue + id
+            guard changing.insert(key).inserted else { return }
+            defer { changing.remove(key) }
+            let save = !readerBookmarks.contains(id)
+            do {
+                try await reader.setBookmark(post, save: save, store: self)
+                library.saved.removeAll { $0 == id }
+                if save {
+                    readerBookmarks.insert(id)
+                    library.saved.insert(id, at: 0)
+                } else {
+                    readerBookmarks.remove(id)
+                }
+            } catch {
+                self.error = "X didn’t confirm the bookmark change. Refresh Bookmarks to check its status."
+            }
+            return
+        }
         let key = action.rawValue + id
         guard changing.insert(key).inserted else { return }
         defer { changing.remove(key) }
@@ -217,6 +263,10 @@ final class Store {
     }
 
     func follow(_ person: Person) async {
+        if let reader {
+            if let url = TimelineReader.address(.profile(person.id), library: library) { reader.open(url) }
+            return
+        }
         guard changing.insert(person.id).inserted else { return }
         defer { changing.remove(person.id) }
         let remove = library.following.contains(person.id)
@@ -228,7 +278,7 @@ final class Store {
     }
 
     func delete(_ post: Post) async {
-        guard post.author.id == library.me.id else { return }
+        guard reader == nil, post.author.id == library.me.id else { return }
         do {
             try await client?.delete(post.id)
             library.posts[post.id] = nil
@@ -244,6 +294,14 @@ final class Store {
     }
 
     func compose(_ new: Draft = Draft()) {
+        if let reader {
+            if let id = new.reply ?? new.quote, let post = library.posts[id] {
+                reader.open(post.link(host: "x.com"))
+            } else {
+                reader.open(TwitterSite.Shortcut.compose.destination)
+            }
+            return
+        }
         guard pending == nil else {
             error = "Finish or undo the current \(prefs.term("post")) first."
             return
@@ -252,7 +310,7 @@ final class Store {
     }
 
     func enqueue(_ new: Draft) {
-        guard pending == nil, new.canSend else { return }
+        guard reader == nil, pending == nil, new.canSend else { return }
         draft = nil
         pending = new
         let seconds = prefs.number("undo_tweet_timeout")
@@ -272,7 +330,7 @@ final class Store {
     }
 
     func publish() async {
-        guard let draft = pending, !sending else { return }
+        guard reader == nil, let draft = pending, !sending else { return }
         sending = true
         let version = accountVersion
         defer {
@@ -316,6 +374,7 @@ final class Store {
     }
 
     func send(_ text: String, to chat: Chat) async -> String? {
+        guard reader == nil else { return nil }
         do {
             let id = try await client?.send(text, chat: chat) ?? chat.id
             var result = library.chats.first { $0.id == id } ?? chat
